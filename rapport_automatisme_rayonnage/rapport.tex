@@ -19,24 +19,27 @@
 \usepackage[colorlinks=true,linkcolor=blue!75!black,citecolor=blue!75!black,urlcolor=blue!75!black]{hyperref}
 
 % ==============================================================================
-% MÉTADONNÉES DU DOCUMENT (À COMPLÉTER)
+% MÉTADONNÉES DU DOCUMENT (À ADAPTER)
 % ==============================================================================
-\newcommand{\titreDoc}{Automatisation d'une machine de rayonnage tri-colonnes}
-\newcommand{\soustitreDoc}{Gestion de stockage par couleur, pilotage d'axes et supervision IHM}
-\newcommand{\typeDoc}{Rapport de Projet d'Automatisme}
-\newcommand{\formation}{Université Clermont Auvergne — EUPI}
-\newcommand{\matiere}{Automatisme et Supervision Industrielle}
+\newcommand{\universite}{UNIVERSITÉ CLERMONT AUVERGNE}
+\newcommand{\ville}{Clermont-Ferrand}
+\newcommand{\ecole}{École Universitaire de Physique et d'Ingénierie}
+\newcommand{\typeDoc}{Compte Rendu de Projet} % ou Compte Rendu de TP
+\newcommand{\niveau}{2\textsuperscript{e} année de Master}
+\newcommand{\specialite}{Spécialité : Automatique et Robotique}
+\newcommand{\titreDoc}{Automatisation d'une machine de rayonnage}
 \newcommand{\dateDoc}{Décembre 2026}
-\newcommand{\groupe}{Groupe [X]}
+\newcommand{\matiere}{Automatisme}
 \newcommand{\auteurs}{
-    Romaric PRADEAU \\
-    Prénom NOM 2
+    \textbf{Romaric PRADEAU} \\
+    \textbf{Prénom NOM 2}
 }
 
 % --- Mise en page ---
 \geometry{a4paper, margin=2cm, headheight=15pt, bottom=2.2cm}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.55em}
+
 \addto\captionsfrench{
     \renewcommand{\contentsname}{Sommaire}
     \renewcommand{\listfigurename}{Table des figures}
@@ -76,31 +79,51 @@
 
 \begin{document}
 
+
 % ==============================================================================
-% PAGE DE GARDE
+% PAGE DE GARDE (FORMAT MODÈLE)
 % ==============================================================================
 \hypersetup{pageanchor=false}
 \begin{titlepage}
-    \vspace*{2cm}
+    % --- Logos en haut de page ---
+    \noindent
+    \begin{minipage}[c]{0.48\textwidth}
+        \includegraphics[height=2.2cm]{img_garde/logo_uca.png}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.48\textwidth}\raggedleft
+        \includegraphics[height=1.1cm]{img_garde/logo_eupi.png}
+    \end{minipage}
+
+    \vspace*{1.6cm}
 
     \begin{center}
-        {\large \textsc{\formation}}\\[0.8cm]
-        \rule{0.2\textwidth}{0.6pt}\\[0.8cm]
+        {\Large \universite}\\[0.2cm]
+        {\large \ville}\\[0.5cm]
 
-        {\LARGE \textbf{\typeDoc}}\\[0.4cm]
-        {\large \matiere}\\[1.5cm]
+        \rule{1.8cm}{0.5pt}\\[0.5cm]
 
-        {\Huge \textbf{\titreDoc}}\\[0.4cm]
-        {\Large \textit{\soustitreDoc}}\\[2cm]
+        {\large \ecole}\\[0.5cm]
 
-        {\large \textbf{Auteurs (\groupe) :}}\\[0.3cm]
-        {\large \auteurs}
+        \rule{1.8cm}{0.5pt}\\[1.1cm]
+
+        {\LARGE \textsc{\typeDoc}}\\[0.35cm]
+        {\large \niveau}\\[0.45cm]
+
+        \rule{1cm}{0.5pt}\\[0.45cm]
+
+        {\large \specialite}\\[1.6cm]
+
+        {\large \auteurs}\\[1.6cm]
+
+        {\huge \textbf{\titreDoc}}
     \end{center}
 
     \vfill
 
     \begin{flushleft}
-        \large \textbf{Date :} \dateDoc
+        \large
+        \textbf{Date :} \dateDoc\\[0.3cm]
+        \textbf{Matière :} \matiere
     \end{flushleft}
 \end{titlepage}
 \hypersetup{pageanchor=true}
