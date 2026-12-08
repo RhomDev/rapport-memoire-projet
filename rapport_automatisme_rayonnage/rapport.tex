@@ -1,0 +1,305 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+\usepackage[colorlinks=true,linkcolor=blue!75!black,citecolor=blue!75!black,urlcolor=blue!75!black]{hyperref}
+
+% ==============================================================================
+% MÉTADONNÉES DU DOCUMENT (À COMPLÉTER)
+% ==============================================================================
+\newcommand{\titreDoc}{Automatisation d'une machine de rayonnage tri-colonnes}
+\newcommand{\soustitreDoc}{Gestion de stockage par couleur, pilotage d'axes et supervision IHM}
+\newcommand{\typeDoc}{Rapport de Projet d'Automatisme}
+\newcommand{\formation}{Université Clermont Auvergne — EUPI}
+\newcommand{\matiere}{Automatisme et Supervision Industrielle}
+\newcommand{\dateDoc}{Décembre 2026}
+\newcommand{\groupe}{Groupe [X]}
+\newcommand{\auteurs}{
+    Romaric PRADEAU \\
+    Prénom NOM 2
+}
+
+% --- Mise en page ---
+\geometry{a4paper, margin=2cm, headheight=15pt, bottom=2.2cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\addto\captionsfrench{
+    \renewcommand{\contentsname}{Sommaire}
+    \renewcommand{\listfigurename}{Table des figures}
+    \renewcommand{\listtablename}{Liste des tableaux}
+}
+
+% --- Légendes et listes ---
+\captionsetup[figure]{font=small, labelfont=bf, justification=centering, margin=0.6cm}
+\captionsetup[table]{font=small, labelfont=bf, justification=centering, margin=0.6cm}
+\setlist[itemize]{leftmargin=*, itemsep=0.25em, topsep=0.25em}
+\setlist[enumerate]{leftmargin=*, itemsep=0.25em, topsep=0.25em}
+
+% --- Styles TikZ pour les logigrammes ---
+\tikzset{
+    startstop/.style={rectangle, rounded corners=6pt, minimum width=3.2cm, minimum height=0.9cm, text centered, draw=blue!80!black, fill=blue!12, font=\small\bfseries},
+    process/.style={rectangle, minimum width=3.8cm, minimum height=0.9cm, text centered, text width=4.4cm, draw=black!80, fill=gray!8, font=\small},
+    subprog/.style={rectangle, minimum width=3.8cm, minimum height=0.9cm, text centered, text width=4.4cm, draw=teal!80!black, fill=teal!10, font=\small\bfseries},
+    decision/.style={diamond, aspect=2.1, minimum width=2.8cm, minimum height=0.9cm, text centered, text width=2.8cm, draw=orange!85!black, fill=orange!12, font=\footnotesize\bfseries},
+    arrow/.style={thick, ->, >=Stealth},
+    labelnode/.style={font=\footnotesize\bfseries, fill=white, inner sep=1.5pt}
+}
+
+% --- En-têtes et pieds de page ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{\matiere}}
+\fancyhead[R]{\small\textit{\titreDoc}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% --- Style des titres ---
+\titleformat{\section}{\normalfont\Large\bfseries\color{blue!80!black}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{black!90}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{black!80}}{\thesubsubsection}{1em}{}
+\titleformat{\part}[display]{\centering\normalfont\Huge\bfseries\color{blue!80!black}}{\Large\partname\ \thepart}{0.4em}{}
+
+\begin{document}
+
+% ==============================================================================
+% PAGE DE GARDE
+% ==============================================================================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+    \vspace*{2cm}
+
+    \begin{center}
+        {\large \textsc{\formation}}\\[0.8cm]
+        \rule{0.2\textwidth}{0.6pt}\\[0.8cm]
+
+        {\LARGE \textbf{\typeDoc}}\\[0.4cm]
+        {\large \matiere}\\[1.5cm]
+
+        {\Huge \textbf{\titreDoc}}\\[0.4cm]
+        {\Large \textit{\soustitreDoc}}\\[2cm]
+
+        {\large \textbf{Auteurs (\groupe) :}}\\[0.3cm]
+        {\large \auteurs}
+    \end{center}
+
+    \vfill
+
+    \begin{flushleft}
+        \large \textbf{Date :} \dateDoc
+    \end{flushleft}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ==============================================================================
+% INTRODUCTION & SOMMAIRE
+% ==============================================================================
+\pagenumbering{roman}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Dans le cadre des systèmes automatisés de production et de logistique interne (intralogistique), le stockage et le déstockage automatisés permettent d'optimiser l'espace disponible tout en garantissant la traçabilité des flux de produits. Le présent projet porte sur la conception du programme automate et de l'interface homme-machine (IHM) d'une machine de rayonnage automatisée (transtockeur) organisée en une matrice de \textbf{3 colonnes et 3 lignes}, soit 9 emplacements de stockage.
+
+L'objectif principal du système est d'assurer le rangement (chargement) et la récupération (déchargement) de produits différenciés par leur couleur, tout en garantissant la sûreté de fonctionnement : prévention du surstockage, détection de rupture de stock, verrouillage de la couleur en cours de transfert et sécurisation de la zone d'entrée/sortie. Ce rapport détaille l'architecture logicielle mise en place dans la première partie, puis présente les logigrammes des algorithmes de commande et de gestion des données dans la seconde partie.
+
+\clearpage
+\tableofcontents
+\clearpage
+
+% ==============================================================================
+% CORPS DU DOCUMENT
+% ==============================================================================
+\pagenumbering{arabic}
+
+\part{Analyse fonctionnelle et architecture du programme}
+
+\section{Présentation du système et organisation du rayonnage}
+
+La cellule de stockage est structurée autour d'un poste unique de chargement/déchargement (position initiale de référence) et d'un magasin matriciel à 9 cases :
+\begin{itemize}
+    \item \textbf{3 colonnes ($C_1, C_2, C_3$)} : chaque colonne est dédiée à une couleur de produit spécifique définie dans le programme.
+    \item \textbf{3 lignes ($L_1, L_2, L_3$)} : chaque colonne dispose ainsi d'une capacité maximale de $N_{\max} = 3$ produits.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cccc}
+        \toprule
+        \textbf{Niveau / Ligne} & \textbf{Colonne 1 (Couleur A)} & \textbf{Colonne 2 (Couleur B)} & \textbf{Colonne 3 (Couleur C)} \\
+        \midrule
+        Ligne 3 (Haut) & Case $(1,3)$ & Case $(2,3)$ & Case $(3,3)$ \\
+        Ligne 2 (Milieu) & Case $(1,2)$ & Case $(2,2)$ & Case $(3,2)$ \\
+        Ligne 1 (Bas) & Case $(1,1)$ & Case $(2,1)$ & Case $(3,1)$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Structure matricielle du magasin de stockage (3 colonnes $\times$ 3 lignes)}
+    \label{tab:matrice_stock}
+\end{table}
+
+\section{Architecture modulaire du programme automate}
+
+Afin de garantir la lisibilité, la maintenabilité et la réutilisabilité du code, le programme a été structuré en \textbf{trois modules fonctionnels distincts} :
+\begin{enumerate}
+    \item \textbf{Le programme principal de gestion des modes et cycles} : gère les autorisations de démarrage (bouton \texttt{DCY}), la sélection du mode de marche (Manuel, Automatique, Semi-automatique pas à pas, Continu) et l'aiguillage vers le cycle de chargement ou de déchargement.
+    \item \textbf{Le sous-programme de gestion de données et choix d'emplacement} : assure le suivi en temps réel de l'occupation des 9 cases, compare la couleur sélectionnée avec l'état du stock et détermine les coordonnées $(C_i, L_j)$ de destination. Il bloque tout lancement de cycle en cas de colonne pleine (chargement) ou vide (déchargement).
+    \item \textbf{Le sous-programme de pilotage du chariot} : exécute les mouvements physiques (prise produit, déplacements horizontaux/verticaux vers la case cible, dépose ou extraction, et retour en position initiale devant le poste de chargement).
+\end{enumerate}
+
+\section{Verrouillages et sécurités logicielles}
+
+Deux mécanismes critiques assurent l'intégrité des données et la sécurité mécanique :
+\begin{itemize}
+    \item \textbf{Mémorisation dynamique de la couleur :} tant que le chariot n'a pas levé le produit dans la zone d'entrée, l'opérateur peut modifier la sélection de couleur sur l'IHM. Dès l'instant où le levage est effectué, la couleur est verrouillée en mémoire jusqu'à la fin complète du cycle. En cas d'erreur de sélection après levage, le produit doit être déchargé puis réintroduit.
+    \item \textbf{Contrôle d'encombrement de la zone de chargement/déchargement :} aucun nouveau cycle (chargement ou déchargement) ne peut démarrer tant qu'un produit est détecté présent sur le poste d'entrée/sortie à l'issue d'un déchargement. Le cycle n'est considéré comme acquitté qu'après le retrait physique du produit par l'opérateur.
+\end{itemize}
+
+\clearpage
+
+\part{Logigrammes de fonctionnement et algorithmes}
+
+\section{Logigramme général et gestion des autorisations}
+
+La Figure~\ref{fig:logigramme_general} illustre l'enchaînement principal au démarrage du système : vérification de la libération de la zone de transfert, gestion du mode \texttt{Continu} versus \texttt{Cycle unique (DCY)}, et appel au sous-programme d'évaluation du stock avant tout mouvement d'axe.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=1.15cm]
+        \node (start) [startstop] {DÉBUT PROGRAMME};
+        \node (init) [process, below of=start] {Initialisation IHM \& Vérification position initiale chariot};
+        \node (zone_libre) [decision, below=0.8cm of init] {Zone E/S libre ?};
+        \node (wait_retrait) [process, right=1.6cm of zone_libre, text width=3.5cm] {Attente retrait produit par l'opérateur};
+        \node (mode_cont) [decision, below=0.9cm of zone_libre] {Mode Continu actif ?};
+        \node (wait_dcy) [process, left=1.6cm of mode_cont, text width=3.4cm] {Attente appui bouton \textbf{DCY}};
+        \node (wait_prod) [decision, below=0.9cm of mode_cont] {Condition produit satisfaite ?};
+        \node (sub_stock) [subprog, below=0.8cm of wait_prod] {SP Gestion Stock : Vérification place libre / produit dispo};
+        \node (ok_stock) [decision, below=0.8cm of sub_stock] {Autorisation cycle OK ?};
+        \node (err_ihm) [process, right=1.6cm of ok_stock, text width=3.5cm] {Affichage alarme IHM (Plein / Vide) \& Blocage};
+        \node (dispatch) [decision, below=0.9cm of ok_stock] {Mode Chargement ?};
+        \node (cyc_ch) [subprog, below left=0.8cm and 0.4cm of dispatch, text width=3.5cm] {Exécution Cycle CHARGEMENT};
+        \node (cyc_dech) [subprog, below right=0.8cm and 0.4cm of dispatch, text width=3.5cm] {Exécution Cycle DÉCHARGEMENT};
+
+        \draw [arrow] (start) -- (init);
+        \draw [arrow] (init) -- (zone_libre);
+        \draw [arrow] (zone_libre) -- node[labelnode, above] {Non} (wait_retrait);
+        \draw [arrow] (wait_retrait) |- (zone_libre);
+        \draw [arrow] (zone_libre) -- node[labelnode, right] {Oui} (mode_cont);
+        \draw [arrow] (mode_cont) -- node[labelnode, above] {Non} (wait_dcy);
+        \draw [arrow] (wait_dcy) |- (wait_prod);
+        \draw [arrow] (mode_cont) -- node[labelnode, right] {Oui} (wait_prod);
+        \draw [arrow] (wait_prod.west) -- ++(-0.6,0) |- node[labelnode, near start, left] {Non} (wait_prod.west);
+        \draw [arrow] (wait_prod) -- node[labelnode, right] {Oui} (sub_stock);
+        \draw [arrow] (sub_stock) -- (ok_stock);
+        \draw [arrow] (ok_stock) -- node[labelnode, above] {Non} (err_ihm);
+        \draw [arrow] (err_ihm) |- (zone_libre);
+        \draw [arrow] (ok_stock) -- node[labelnode, right] {Oui} (dispatch);
+        \draw [arrow] (dispatch) -| node[labelnode, above] {Oui} (cyc_ch);
+        \draw [arrow] (dispatch) -| node[labelnode, above] {Non} (cyc_dech);
+    \end{tikzpicture}
+    \caption{Logigramme général de supervision et d'autorisation de cycle}
+    \label{fig:logigramme_general}
+\end{figure}
+
+\section{Logigrammes détaillés des cycles de chargement et déchargement}
+
+Les cycles de chargement et de déchargement fonctionnent de manière symétrique (Figures~\ref{fig:cycle_chargement} et~\ref{fig:cycle_dechargement}). En mode \textbf{Semi-automatique}, une validation opérateur (\texttt{DCY}) est exigée entre chacune des étapes représentées ci-dessous afin de permettre le débogage pas à pas.
+
+\begin{figure}[H]
+    \centering
+    % --- COLONNE GAUCHE : CHARGEMENT ---
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \begin{tikzpicture}[
+            every node/.append style={inner sep=6pt, align=center}
+        ]
+            \node (c_start) [startstop] {CYCLE CHARGEMENT};
+            \node (c1) [process, below=0.55cm of c_start, text width=5.6cm] {1. Prise et levage du produit en zone d'entrée};
+            \node (c2) [process, below=0.55cm of c1, text width=5.6cm, fill=yellow!15] {2. \textbf{Verrouillage mémoire} de la couleur sélectionnée};
+            \node (c3) [subprog, below=0.55cm of c2, text width=5.6cm] {3. SP Pilote : Déplacement vers colonne $C_i$ et ligne libre $L_{\text{libre}}$};
+            \node (c4) [process, below=0.55cm of c3, text width=5.6cm] {4. Dépose du produit dans le rayon et incrémentation stock};
+            \node (c5) [subprog, below=0.55cm of c4, text width=5.6cm] {5. SP Pilote : Retour chariot en position initiale};
+            \node (c_end) [startstop, below=0.55cm of c5] {FIN CHARGEMENT};
+
+            \draw [arrow] (c_start) -- (c1);
+            \draw [arrow] (c1) -- (c2);
+            \draw [arrow] (c2) -- (c3);
+            \draw [arrow] (c3) -- (c4);
+            \draw [arrow] (c4) -- (c5);
+            \draw [arrow] (c5) -- (c_end);
+        \end{tikzpicture}
+        \caption{Logigramme du cycle de chargement}
+        \label{fig:cycle_chargement}
+    \end{minipage}\hfill
+    % --- COLONNE DROITE : DÉCHARGEMENT ---
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \begin{tikzpicture}[
+            every node/.append style={inner sep=6pt, align=center}
+        ]
+            \node (d_start) [startstop] {CYCLE DÉCHARGEMENT};
+            \node (d1) [process, below=0.55cm of d_start, text width=5.6cm, fill=yellow!15] {1. \textbf{Verrouillage} couleur demandée \& identification case $(C_i, L_{\text{occ}})$};
+            \node (d2) [subprog, below=0.55cm of d1, text width=5.6cm] {2. SP Pilote : Déplacement chariot vers case occupée $(C_i, L_{\text{occ}})$};
+            \node (d3) [process, below=0.55cm of d2, text width=5.6cm] {3. Extraction produit du rayon et décrémentation stock};
+            \node (d4) [subprog, below=0.55cm of d3, text width=5.6cm] {4. SP Pilote : Retour chariot \& dépose en zone E/S};
+            \node (d5) [process, below=0.55cm of d4, text width=5.6cm, fill=red!10] {5. Attente évacuation produit (sécurité zone E/S)};
+            \node (d_end) [startstop, below=0.55cm of d5] {FIN DÉCHARGEMENT};
+
+            \draw [arrow] (d_start) -- (d1);
+            \draw [arrow] (d1) -- (d2);
+            \draw [arrow] (d2) -- (d3);
+            \draw [arrow] (d3) -- (d4);
+            \draw [arrow] (d4) -- (d5);
+            \draw [arrow] (d5) -- (d_end);
+        \end{tikzpicture}
+        \caption{Logigramme du cycle de déchargement}
+        \label{fig:cycle_dechargement}
+    \end{minipage}
+\end{figure}
+
+\pagebreak 
+
+\section{Sous-programme d'évaluation du stock (logique inversée)}
+
+Le sous-programme de choix de case repose sur une table de suivi d'occupation des 3 colonnes ($N_1, N_2, N_3 \in \{0, 1, 2, 3\}$) :
+\begin{itemize}
+    \item \textbf{En mode Chargement :} pour la colonne $C_i$ associée à la couleur sélectionnée, le sous-programme vérifie la condition $N_i < 3$. Si elle est vraie, il retourne l'indice de la première ligne disponible ($L_{\text{libre}} = N_i + 1$). Sinon, le cycle est interdit afin d'éviter tout surstockage.
+    \item \textbf{En mode Déchargement (logique inversée) :} pour la colonne $C_i$ demandée, le sous-programme vérifie la condition $N_i > 0$. Si au moins un produit est présent, il sélectionne la dernière ligne occupée ($L_{\text{occ}} = N_i$) pour effectuer le prélèvement.
+\end{itemize}
+
+\clearpage
+
+% ==============================================================================
+% CONCLUSION & ANNEXES
+% ==============================================================================
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+La structuration modulaire adoptée permet de dissocier clairement la logique décisionnelle (gestion des stocks et autorisations), la logique séquentielle (cycles de chargement et déchargement) et la commande opérative des axes du chariot. L'intégration des sécurités logicielles — verrouillage de la couleur dès la prise produit et contrôle d'occupation de la zone d'entrée/sortie — garantit un fonctionnement fiable aussi bien en exploitation continue qu'en phase de mise au point pas à pas.
+
+En perspective d'évolution, le système pourrait être enrichi par l'ajout d'un capteur de reconnaissance optique automatique de couleur directement sur le poste d'entrée, réduisant ainsi les risques d'erreur de saisie opérateur sur l'IHM, ainsi que par une gestion de file d'attente FIFO (First-In, First-Out) par colonne.
+
+\clearpage
+
+\addcontentsline{toc}{section}{\listfigurename}
+\listoffigures
+
+\vspace{1cm}
+
+\addcontentsline{toc}{section}{\listtablename}
+\listoftables
+
+\end{document}

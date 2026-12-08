@@ -1,0 +1,194 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{fontawesome5} % Icônes techniques (si indisponible, retirer et remplacer les icônes)
+\usepackage[colorlinks=true,linkcolor=red!70!black,urlcolor=red!70!black]{hyperref}
+
+% --- Palette Industrielle ---
+\definecolor{slateDark}{HTML}{1E293B}
+\definecolor{safetyRed}{HTML}{B91C1C}
+\definecolor{warnAmber}{HTML}{B45309}
+\definecolor{infoBlue}{HTML}{0369A1}
+\definecolor{lightBg}{HTML}{F8FAFC}
+
+% --- Mise en page ---
+\geometry{a4paper, margin=1.8cm, headheight=22pt, bottom=2cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+% --- Encadrés Opérateur ---
+\newtcolorbox{dangerbox}[1]{
+    colback=red!5, colframe=safetyRed, fonttitle=\bfseries\color{white},
+    title={\faExclamationTriangle\quad DANGER / SÉCURITÉ IMPÉRATIVE — #1},
+    arc=2pt, boxrule=1.2pt
+}
+\newtcolorbox{warnbox}[1]{
+    colback=warnAmber!8!white, colframe=warnAmber, fonttitle=\bfseries\color{white},
+    title={\faExclamationCircle\quad POINT DE VIGILANCE — #1},
+    arc=2pt, boxrule=1pt
+}
+\newtcolorbox{infobox}[1]{
+    colback=blue!4, colframe=infoBlue, fonttitle=\bfseries\color{white},
+    title={\faInfoCircle\quad RÈGLE DE FONCTIONNEMENT — #1},
+    arc=2pt, boxrule=1pt
+}
+
+% --- En-têtes / Pieds de page techniques ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textbf{\color{slateDark}MANUEL D'EXPLOITATION OPÉRATEUR} \textcolor{gray}{|} Machine de Rayonnage 3$\times$3}
+\fancyhead[R]{\textbf{\color{safetyRed}RÉF : MAN-RAY-01}}
+\fancyfoot[L]{\small Document à conserver à proximité du pupitre IHM}
+\fancyfoot[R]{\small Page \thepage}
+\renewcommand{\headrulewidth}{1pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+% --- Titres ---
+\titleformat{\section}{\normalfont\Large\bfseries\color{slateDark}}{\colorbox{slateDark}{\color{white}\ \thesection\ }}{0.8em}{}[\vspace{2pt}\titlerule]
+\titleformat{\subsection}{\normalfont\large\bfseries\color{safetyRed}}{\thesubsection}{0.8em}{}
+
+\begin{document}
+
+% ==============================================================================
+% CARTOUCHE TECHNIQUE DE COUVERTURE
+% ==============================================================================
+\begin{tcolorbox}[colback=slateDark, colframe=slateDark, arc=0pt, left=12pt, right=12pt, top=18pt, bottom=18pt]
+    {\color{red!40!white}\small\textbf{DOCUMENTATION TECHNIQUE ET CONDUITE DE MACHINE}}\\[0.3cm]
+    {\color{white}\Huge\textbf{MANUEL DE FONCTIONNEMENT}}\\[0.2cm]
+    {\color{gray!30}\Large Cellule automatisée de stockage et déstockage par couleur (3 colonnes $\times$ 3 lignes)}
+\end{tcolorbox}
+
+\vspace{0.4cm}
+
+\begin{tabularx}{\textwidth}{|l|X|l|X|}
+    \hline
+    \textbf{Équipement :} & Transtockeur de rayonnage 3$\times$3 & \textbf{Interface :} & Pupitre tactile IHM \\
+    \hline
+    \textbf{Capacité :} & 9 emplacements (3 couleurs $\times$ 3 niveaux) & \textbf{Public cible :} & Opérateurs \& Maintenance \\
+    \hline
+    \textbf{Version :} & V1.0 — Mise en service & \textbf{Date :} & Décembre 2026 \\
+    \hline
+\end{tabularx}
+
+\vspace{0.6cm}
+
+% ==============================================================================
+% 1. CONSIGNES DE SÉCURITÉ
+% ==============================================================================
+\section{Consignes générales de sécurité et verrouillages}
+
+Avant toute intervention sur la machine, l'opérateur doit impérativement prendre connaissance des verrouillages logiciels et physiques intégrés au système :
+
+\begin{dangerbox}{Zone de chargement / déchargement}
+    Il est formellement interdit d'introduire les mains dans la zone d'évolution du chariot pendant un cycle actif. En outre, \textbf{aucun nouveau cycle (chargement ou déchargement) ne peut être lancé tant qu'un produit est présent dans la zone d'entrée/sortie}. Après un déchargement, l'opérateur doit obligatoirement retirer le produit déposé avant de relancer la machine.
+\end{dangerbox}
+
+\begin{warnbox}{Verrouillage de la couleur en cours de cycle}
+    La couleur du produit peut être modifiée librement sur l'IHM tant que le chariot n'a pas saisi le produit. \textbf{Dès que le chariot lève le produit en zone de chargement, la couleur est verrouillée en mémoire.} Il n'est plus possible de la modifier en cours de transfert. En cas d'erreur de sélection après levage, laisser le cycle se terminer, puis lancer un cycle de déchargement pour récupérer le produit.
+\end{warnbox}
+
+% ==============================================================================
+% 2. PROCÉDURE DE MISE EN SERVICE
+% ==============================================================================
+\section{Procédure de mise en service pas à pas}
+
+Suivre strictement l'ordre chronologique ci-dessous pour démarrer l'installation :
+
+\begin{enumerate}[label=\textbf{Étape \arabic* :}, leftmargin=2.2cm, itemsep=0.5em]
+    \item \textbf{Mise sous tension électrique :} Tourner le \textbf{sectionneur général de puissance} situé sur l'armoire électrique de la position \texttt{0 (OFF)} vers la position \texttt{I (ON)}.
+    \item \textbf{Initialisation de l'IHM :} Attendre le chargement complet de l'écran tactile. L'interface affiche automatiquement la \textbf{page d'accueil de sélection des modes}.
+    \item \textbf{Contrôle visuel de la zone d'entrée/sortie :} S'assurer qu'aucun produit ne bloque la zone de transfert et que le chariot est bien en position initiale devant le poste de chargement.
+    \item \textbf{Choix du mode principal :} Sur la page d'accueil de l'IHM, sélectionner le mode souhaité parmi les deux modes principaux :
+    \begin{itemize}
+        \item \textbf{Mode Manuel} (réglages, maintenance, test des mouvements et paramétrage avancé).
+        \item \textbf{Mode Automatique} (production normale de stockage/déstockage).
+    \end{itemize}
+\end{enumerate}
+
+% ==============================================================================
+% 3. DESCRIPTION DES MODES DE MARCHE ET OPTIONS IHM
+% ==============================================================================
+\section{Présentation des modes de marche et options IHM}
+
+Depuis l'écran de conduite (voir vue IHM), l'opérateur dispose de plusieurs sélecteurs permettant d'adapter le comportement du cycle machine :
+
+\begin{table}[h!]
+    \centering
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabularx}{\textwidth}{|p{3.6cm}|p{3.2cm}|X|}
+        \hline
+        \textbf{Option / Sélecteur} & \textbf{États possibles} & \textbf{Comportement détaillé de la machine} \\
+        \hline
+        \textbf{Mode Cycle unique (par défaut)} & Continu désactivé & À chaque début de cycle, la machine attend la présence produit (en chargement) \textbf{et} un appui physique sur le bouton Départ Cycle (\textbf{DCY}). \\
+        \hline
+        \textbf{Mode Continu} & Activé / Désactivé & Supprime l'attente d'un appui opérateur sur \textbf{DCY} entre deux cycles. En chargement, le cycle démarre automatiquement dès qu'un nouveau produit est détecté en zone d'entrée. \\
+        \hline
+        \textbf{Mode Semi-auto (Pas à pas)} & Activé / Désactivé & Mode dédié à la sécurité et au débogage. Le programme exécute une seule étape du GRAFCET (chargement ou déchargement), se met en pause, et attend une nouvelle validation \textbf{DCY} pour passer à l'étape suivante. \\
+        \hline
+        \textbf{Sens d'opération} & Chargement / Déchargement & Définit si le chariot doit ranger un produit entrant dans une case libre (\textit{Chargement}) ou extraire un produit stocké vers la sortie (\textit{Déchargement}). \\
+        \hline
+        \textbf{Sélection Couleur} & Couleur 1 / 2 / 3 & Sélectionne la colonne cible correspondant au produit. Modifiable uniquement avant le levage du produit par le chariot. \\
+        \hline
+    \end{tabularx}
+    \caption{Récapitulatif des commandes disponibles sur l'interface IHM}
+\end{table}
+
+% ==============================================================================
+% 4. CONDUITE DES CYCLES DE PRODUCTION
+% ==============================================================================
+\section{Conduite d'un cycle de chargement et de déchargement}
+
+\subsection{Réaliser un chargement (mise en stock)}
+\begin{enumerate}
+    \item Vérifier que la zone d'entrée/sortie est vide et sélectionner l'option \textbf{Chargement} sur l'IHM.
+    \item Sélectionner la \textbf{couleur} correspondant au produit à stocker.
+    \item Déposer le produit sur la zone de chargement.
+    \item Appuyer sur \textbf{DCY} (ou laisser démarrer automatiquement si le \textbf{Mode Continu} est actif).
+    \item \textit{Déroulement automatique :} Le système vérifie qu'il reste au moins une case libre dans la colonne de la couleur choisie. Le chariot lève le produit (verrouillage de la couleur), se déplace jusqu'à la colonne et la ligne libre, dépose le produit, puis revient en position initiale devant le poste de chargement.
+\end{enumerate}
+
+\subsection{Réaliser un déchargement (sortie de stock)}
+\begin{enumerate}
+    \item Vérifier qu'aucun produit n'est déjà présent en zone de chargement/déchargement.
+    \item Sélectionner l'option \textbf{Déchargement} ainsi que la \textbf{couleur} du produit souhaité.
+    \item Valider le départ de cycle par un appui sur \textbf{DCY} (ou via le mode continu).
+    \item \textit{Déroulement automatique :} Le programme vérifie la disponibilité d'au moins un produit dans la colonne demandée. Le chariot rejoint la case occupée, prélève le produit, le ramène en zone de chargement/déchargement et le dépose.
+    \item \textbf{Action opérateur obligatoire :} Retirer le produit de la zone de sortie pour acquitter la fin du cycle et autoriser les opérations suivantes.
+\end{enumerate}
+
+\begin{infobox}{Gestion automatique anti-surstockage et anti-rupture}
+    Avant chaque mouvement du chariot, le sous-programme d'analyse compare la couleur sélectionnée avec l'état des 3 lignes de la colonne associée. Si la colonne est pleine lors d'un chargement, ou vide lors d'un déchargement, le départ de cycle est automatiquement inhibé.
+\end{infobox}
+
+% ==============================================================================
+% 5. DIAGNOSTIC RAPIDE ET DÉPANNAGE
+% ==============================================================================
+\section{Guide de diagnostic rapide (Anomalies courantes)}
+
+\begin{tabularx}{\textwidth}{|p{4.2cm}|p{4.5cm}|X|}
+    \hline
+    \textbf{Symptôme constaté} & \textbf{Cause probable} & \textbf{Action corrective opérateur} \\
+    \hline
+    La machine ne démarre pas malgré l'appui sur \textbf{DCY}. & Un produit est resté en zone de chargement/déchargement. & Retirer le produit présent sur le poste d'entrée/sortie afin de libérer le capteur de présence. \\
+    \hline
+    Refus de lancement en mode \textbf{Chargement}. & La colonne correspondant à la couleur sélectionnée est pleine (3/3). & Vérifier la couleur sélectionnée sur l'IHM ou effectuer un déchargement préalable de cette couleur. \\
+    \hline
+    Refus de lancement en mode \textbf{Déchargement}. & Aucun produit de la couleur demandée n'est en stock (0/3). & Sélectionner une couleur disponible en rayon ou approvisionner le magasin. \\
+    \hline
+    Le chariot s'arrête après chaque mouvement élémentaire. & Le mode \textbf{Semi-auto (pas à pas)} est resté activé. & Désactiver le mode Semi-auto sur l'IHM pour repasser en cycle normal, ou valider chaque étape avec \textbf{DCY}. \\
+    \hline
+    Impossible de changer la couleur sélectionnée. & Le chariot a déjà levé le produit (mémoire verrouillée). & Laisser le chariot ranger le produit, puis lancer un cycle de déchargement pour le récupérer. \\
+    \hline
+\end{tabularx}
+
+\end{document}
