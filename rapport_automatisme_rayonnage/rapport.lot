@@ -1,2 +1,6 @@
 \babel@toc {french}{}\relax 
-\contentsline {table}{\numberline {1}{\ignorespaces Structure matricielle du magasin de stockage (3 colonnes $\times $ 3 lignes)}}{1}{table.caption.1}%
+\contentsline {table}{\numberline {1}{\ignorespaces Structure matricielle du magasin de stockage (3 rangées $\times $ 3 niveaux)}}{2}{table.caption.2}%
+\contentsline {table}{\numberline {2}{\ignorespaces Récapitulatif des entrées et sorties de l'automate}}{3}{table.caption.3}%
+\contentsline {table}{\numberline {3}{\ignorespaces Synthèse des modes de fonctionnement et commandes associées}}{5}{table.caption.5}%
+\contentsline {table}{\numberline {4}{\ignorespaces Positions prédéfinies constructeur et valeurs calibrées sur la maquette}}{15}{table.caption.11}%
+\contentsline {table}{\numberline {5}{\ignorespaces Diagramme de Gantt présentant la planification et la répartition des tâches sur les 20 séances}}{20}{table.caption.17}%

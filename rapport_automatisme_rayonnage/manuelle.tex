@@ -4,14 +4,17 @@
 \usepackage{lmodern}
 \usepackage[french]{babel}
 \usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
 \usepackage{tabularx}
 \usepackage{booktabs}
 \usepackage{enumitem}
-\usepackage{xcolor}
+\usepackage[table]{xcolor}
 \usepackage{tcolorbox}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
-\usepackage{fontawesome5} % Icônes techniques (si indisponible, retirer et remplacer les icônes)
+\usepackage{tikz}
 \usepackage[colorlinks=true,linkcolor=red!70!black,urlcolor=red!70!black]{hyperref}
 
 % --- Palette Industrielle ---
@@ -19,36 +22,53 @@
 \definecolor{safetyRed}{HTML}{B91C1C}
 \definecolor{warnAmber}{HTML}{B45309}
 \definecolor{infoBlue}{HTML}{0369A1}
+\definecolor{okGreen}{HTML}{15803D}
 \definecolor{lightBg}{HTML}{F8FAFC}
 
 % --- Mise en page ---
 \geometry{a4paper, margin=1.8cm, headheight=22pt, bottom=2cm}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.5em}
+\setlength{\parskip}{0.48em}
+
+\captionsetup[figure]{font=small, labelfont=bf, justification=centering, margin=0.4cm}
+\captionsetup[table]{font=small, labelfont=bf, justification=centering, margin=0.4cm}
+\setlist[itemize]{leftmargin=*, itemsep=0.22em, topsep=0.22em}
+\setlist[enumerate]{leftmargin=*, itemsep=0.28em, topsep=0.28em}
+
+% --- Icônes vectorielles TikZ autonomes (sans dépendance externe) ---
+\newcommand{\iconDanger}{%
+    \tikz[baseline=-0.1ex]{\draw[white, fill=white, line width=0.8pt] (0,0) -- (0.28,0) -- (0.14,0.24) -- cycle; \node[safetyRed, font=\tiny\bfseries] at (0.14,0.08) {!};}%
+}
+\newcommand{\iconWarn}{%
+    \tikz[baseline=-0.4ex]{\draw[white, line width=1pt] (0,0) circle (0.14); \node[white, font=\tiny\bfseries] at (0,0) {!};}%
+}
+\newcommand{\iconInfo}{%
+    \tikz[baseline=-0.4ex]{\draw[white, line width=1pt] (0,0) circle (0.14); \node[white, font=\tiny\bfseries] at (0,0) {i};}%
+}
 
 % --- Encadrés Opérateur ---
 \newtcolorbox{dangerbox}[1]{
     colback=red!5, colframe=safetyRed, fonttitle=\bfseries\color{white},
-    title={\faExclamationTriangle\quad DANGER / SÉCURITÉ IMPÉRATIVE — #1},
+    title={\iconDanger\quad DANGER / SÉCURITÉ IMPÉRATIVE — #1},
     arc=2pt, boxrule=1.2pt
 }
 \newtcolorbox{warnbox}[1]{
     colback=warnAmber!8!white, colframe=warnAmber, fonttitle=\bfseries\color{white},
-    title={\faExclamationCircle\quad POINT DE VIGILANCE — #1},
+    title={\iconWarn\quad POINT DE VIGILANCE — #1},
     arc=2pt, boxrule=1pt
 }
 \newtcolorbox{infobox}[1]{
     colback=blue!4, colframe=infoBlue, fonttitle=\bfseries\color{white},
-    title={\faInfoCircle\quad RÈGLE DE FONCTIONNEMENT — #1},
+    title={\iconInfo\quad RÈGLE DE FONCTIONNEMENT — #1},
     arc=2pt, boxrule=1pt
 }
 
 % --- En-têtes / Pieds de page techniques ---
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\textbf{\color{slateDark}MANUEL D'EXPLOITATION OPÉRATEUR} \textcolor{gray}{|} Machine de Rayonnage 3$\times$3}
-\fancyhead[R]{\textbf{\color{safetyRed}RÉF : MAN-RAY-01}}
-\fancyfoot[L]{\small Document à conserver à proximité du pupitre IHM}
+\fancyhead[L]{\textbf{\color{slateDark}MANUEL D'EXPLOITATION OPÉRATEUR} \textcolor{gray}{|} Rayonnage 3$\times$3}
+\fancyhead[R]{\textbf{\color{safetyRed}RÉF : MAN-RAY-02}}
+\fancyfoot[L]{\small Document à conserver à proximité du pupitre SIMATIC HMI}
 \fancyfoot[R]{\small Page \thepage}
 \renewcommand{\headrulewidth}{1pt}
 \renewcommand{\footrulewidth}{0.5pt}
@@ -62,40 +82,66 @@
 % ==============================================================================
 % CARTOUCHE TECHNIQUE DE COUVERTURE
 % ==============================================================================
-\begin{tcolorbox}[colback=slateDark, colframe=slateDark, arc=0pt, left=12pt, right=12pt, top=18pt, bottom=18pt]
-    {\color{red!40!white}\small\textbf{DOCUMENTATION TECHNIQUE ET CONDUITE DE MACHINE}}\\[0.3cm]
+\begin{tcolorbox}[colback=slateDark, colframe=slateDark, arc=0pt, left=12pt, right=12pt, top=16pt, bottom=16pt]
+    {\color{red!40!white}\small\textbf{DOCUMENTATION TECHNIQUE ET CONDUITE DE MACHINE}}\\[0.25cm]
     {\color{white}\Huge\textbf{MANUEL DE FONCTIONNEMENT}}\\[0.2cm]
-    {\color{gray!30}\Large Cellule automatisée de stockage et déstockage par couleur (3 colonnes $\times$ 3 lignes)}
+    {\color{gray!30}\Large Cellule automatisée de stockage et déstockage par couleur (3 rangées $\times$ 3 niveaux)}
 \end{tcolorbox}
 
-\vspace{0.4cm}
+\vspace{0.3cm}
 
-\begin{tabularx}{\textwidth}{|l|X|l|X|}
+\begin{tabularx}{\textwidth}{|>{\bfseries}l|>{\raggedright\arraybackslash}X|>{\bfseries}l|>{\raggedright\arraybackslash}X|}
     \hline
-    \textbf{Équipement :} & Transtockeur de rayonnage 3$\times$3 & \textbf{Interface :} & Pupitre tactile IHM \\
+    Équipement : & Maquette Fischertechnik 24~V (réf. \texttt{536631}) & Interfaces : & Pupitre \textbf{SIMATIC HMI} \& \textbf{Node-RED} \\
     \hline
-    \textbf{Capacité :} & 9 emplacements (3 couleurs $\times$ 3 niveaux) & \textbf{Public cible :} & Opérateurs \& Maintenance \\
+    Capacité : & 9 cases (Rouge, Bleu, Blanc $\times$ 3 niveaux) & Public cible : & Opérateurs \& Maintenance \\
     \hline
-    \textbf{Version :} & V1.0 — Mise en service & \textbf{Date :} & Décembre 2026 \\
+    Auteurs : & Romaric PRADEAU \& Inès TRARI & Version / Date : & V2.0 — Décembre 2026 \\
     \hline
 \end{tabularx}
 
-\vspace{0.6cm}
+\vspace{0.3cm}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[c]{0.52\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{src/maque.JPG}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.45\textwidth}
+        \small
+        \textbf{Repérage rapide du magasin :}
+        \begin{itemize}
+            \item \textbf{Rangée 1 (droite) :} pièces \textcolor{safetyRed}{\textbf{Rouges}} ($X_1 = 720$)
+            \item \textbf{Rangée 2 (milieu) :} pièces \textcolor{infoBlue}{\textbf{Bleues}} ($X_2 = 1300$)
+            \item \textbf{Rangée 3 (gauche) :} pièces \textbf{Blanches} ($X_3 = 1890$)
+            \item \textbf{Manutention :} convoyeur d'entrée/sortie (\texttt{M1}, barrières \texttt{I2}/\texttt{I3}) et gerbeur 3 axes (\texttt{M2}, \texttt{M3}, \texttt{M4}).
+        \end{itemize}
+    \end{minipage}
+    \caption{Architecture physique de la cellule de rayonnage automatisée}
+    \label{fig:man_maquette}
+\end{figure}
 
 % ==============================================================================
 % 1. CONSIGNES DE SÉCURITÉ
 % ==============================================================================
 \section{Consignes générales de sécurité et verrouillages}
 
-Avant toute intervention sur la machine, l'opérateur doit impérativement prendre connaissance des verrouillages logiciels et physiques intégrés au système :
+Avant toute mise en marche ou intervention sur l'installation, l'opérateur doit impérativement respecter les règles de sécurité matérielles et logicielles intégrées à la cellule :
 
-\begin{dangerbox}{Zone de chargement / déchargement}
-    Il est formellement interdit d'introduire les mains dans la zone d'évolution du chariot pendant un cycle actif. En outre, \textbf{aucun nouveau cycle (chargement ou déchargement) ne peut être lancé tant qu'un produit est présent dans la zone d'entrée/sortie}. Après un déchargement, l'opérateur doit obligatoirement retirer le produit déposé avant de relancer la machine.
+\begin{dangerbox}{Zone de chargement / déchargement et Arrêt d'Urgence (ARU)}
+    Il est formellement interdit d'introduire les mains dans la zone d'évolution du gerbeur ou du cantilever pendant un cycle actif. En cas de danger immédiat, appuyer sur le bouton \textbf{ARU} (physique ou dans la sous-vue \textit{Visuelle} de l'IHM) : l'alimentation des moteurs \texttt{M1} à \texttt{M4} est immédiatement coupée.
+    \par\smallskip
+    En outre, \textbf{aucun nouveau cycle (chargement ou déchargement) ne peut démarrer tant qu'une pièce occulte les barrières lumineuses \texttt{I2} ou \texttt{I3}}. Après un déchargement, l'opérateur doit obligatoirement retirer la pièce du convoyeur pour libérer la machine.
 \end{dangerbox}
 
 \begin{warnbox}{Verrouillage de la couleur en cours de cycle}
-    La couleur du produit peut être modifiée librement sur l'IHM tant que le chariot n'a pas saisi le produit. \textbf{Dès que le chariot lève le produit en zone de chargement, la couleur est verrouillée en mémoire.} Il n'est plus possible de la modifier en cours de transfert. En cas d'erreur de sélection après levage, laisser le cycle se terminer, puis lancer un cycle de déchargement pour récupérer le produit.
+    La couleur sélectionnée (\textit{Couleur entrante} sur l'IHM) reste modifiable tant que le cycle n'a pas engagé le transfert. \textbf{Dès le départ cycle (\texttt{DCY}) ou dès le levage de la pièce en mode Continu, la couleur est verrouillée en mémoire automate (\texttt{\%MW102})}. En cas d'erreur de sélection après levage, laisser le cycle s'achever, puis lancer un cycle de déchargement pour récupérer la pièce.
 \end{warnbox}
+
+\begin{infobox}{Réinitialisation obligatoire après Mode Manuel ou ARU}
+    Tout déplacement en \textbf{Mode Manuel} ou toute coupure par \textbf{ARU} nécessite obligatoirement l'exécution d'une prise d'origine (\textbf{Init}) avant de relancer la production automatique, afin de recaler les compteurs codeurs sur les capteurs \texttt{I1} (horizontal), \texttt{I4} (vertical) et \texttt{I6} (cantilever rétracté).
+\end{infobox}
 
 % ==============================================================================
 % 2. PROCÉDURE DE MISE EN SERVICE
@@ -104,91 +150,215 @@ Avant toute intervention sur la machine, l'opérateur doit impérativement prend
 
 Suivre strictement l'ordre chronologique ci-dessous pour démarrer l'installation :
 
-\begin{enumerate}[label=\textbf{Étape \arabic* :}, leftmargin=2.2cm, itemsep=0.5em]
-    \item \textbf{Mise sous tension électrique :} Tourner le \textbf{sectionneur général de puissance} situé sur l'armoire électrique de la position \texttt{0 (OFF)} vers la position \texttt{I (ON)}.
-    \item \textbf{Initialisation de l'IHM :} Attendre le chargement complet de l'écran tactile. L'interface affiche automatiquement la \textbf{page d'accueil de sélection des modes}.
-    \item \textbf{Contrôle visuel de la zone d'entrée/sortie :} S'assurer qu'aucun produit ne bloque la zone de transfert et que le chariot est bien en position initiale devant le poste de chargement.
-    \item \textbf{Choix du mode principal :} Sur la page d'accueil de l'IHM, sélectionner le mode souhaité parmi les deux modes principaux :
-    \begin{itemize}
-        \item \textbf{Mode Manuel} (réglages, maintenance, test des mouvements et paramétrage avancé).
-        \item \textbf{Mode Automatique} (production normale de stockage/déstockage).
-    \end{itemize}
+\begin{enumerate}[label=\textbf{Étape \arabic* :}, leftmargin=2.1cm]
+    \item \textbf{Mise sous tension :} alimenter l'armoire 24~V (maquette Fischertechnik et automate Siemens), le pupitre \textbf{SIMATIC HMI} ainsi que le \textbf{Raspberry Pi} hébergeant la supervision Node-RED.
+    \item \textbf{Chargement de la Vue racine :} attendre l'affichage de l'écran d'accueil sur le pupitre tactile SIMATIC HMI (Figure~\ref{fig:man_hmi_accueil}a), proposant les trois accès : \textbf{Manu}, \textbf{Automatique} et \textbf{Paramètrage}.
+    \item \textbf{Contrôle visuel de la zone d'entrée/sortie :} vérifier qu'aucune pièce n'obstrue le convoyeur (barrières \texttt{I2}/\texttt{I3} libres) et qu'aucun obstacle ne gêne le débattement du cantilever.
+    \item \textbf{Prise d'origine (\texttt{Init}) :} ouvrir \textbf{Automatique} $\rightarrow$ \textbf{Visuelle} et appuyer sur \textbf{Init}. Le gerbeur se cale sur ses capteurs de référence (\texttt{I6}, \texttt{I4}, \texttt{I1}) puis se place en attente devant le convoyeur $(X_0, Y_0)$ ; le voyant \textbf{Attente} s'allume.
+    \item \textbf{Choix du mode d'exploitation :} sélectionner depuis la \textit{Vue racine} le mode adapté au besoin (\textbf{Automatique} pour la production, \textbf{Manu} pour la maintenance, \textbf{Paramètrage} pour l'ajustement des cotes codeurs).
 \end{enumerate}
 
 % ==============================================================================
-% 3. DESCRIPTION DES MODES DE MARCHE ET OPTIONS IHM
+% 3. PRÉSENTATION DES ÉCRANS IHM ET DE LA SUPERVISION
 % ==============================================================================
-\section{Présentation des modes de marche et options IHM}
+\section{Présentation des interfaces opérateur (SIMATIC HMI \& Node-RED)}
 
-Depuis l'écran de conduite (voir vue IHM), l'opérateur dispose de plusieurs sélecteurs permettant d'adapter le comportement du cycle machine :
+\subsection{Vue racine et écran de Paramètrage}
 
-\begin{table}[h!]
+Depuis la \textbf{Vue racine} (Figure~\ref{fig:man_hmi_accueil}a), l'opérateur accède aux trois écrans principaux ainsi qu'à la barre de navigation inférieure (icône accueil, vue des alarmes, bouton d'arrêt). L'écran \textbf{Paramètrage} (Figure~\ref{fig:man_hmi_accueil}b) est réservé au réglage des 8 positions codeurs (niveaux 1 à 3 et chargement en $Y$, colonnes 1 à 3 et chargement en $X$), à l'acquittement des défauts (\textbf{Acquite}) et à la remise à zéro des compteurs (\textbf{Reset Data}).
+
+\begin{figure}[H]
     \centering
-    \renewcommand{\arraystretch}{1.35}
-    \begin{tabularx}{\textwidth}{|p{3.6cm}|p{3.2cm}|X|}
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181639.png}}
+        \par\smallskip{\small (a) Vue racine (écran d'accueil)}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181649.png}}
+        \par\smallskip{\small (b) Vue Paramètrage (cotes X/Y, Reset Data, Acquite)}
+    \end{minipage}
+    \caption{Écrans d'accueil et de paramétrage sur SIMATIC HMI}
+    \label{fig:man_hmi_accueil}
+\end{figure}
+
+\subsection{Vue Manuel et sélection des options en Automatique}
+
+\begin{itemize}
+    \item \textbf{Vue Manuel} (Figure~\ref{fig:man_hmi_manu_auto}a) : permet de tester ou dégager chaque axe indépendamment. Il faut impérativement enclencher le bouton \textbf{ACTIVATION} avant d'utiliser les commandes \textbf{monter}/\textbf{descendre}, \textbf{avant}/\textbf{arriere}, \textbf{Gauche Chariot}/\textbf{Droite chariot} ou \textbf{Reculer Tapis}/\textbf{Avancer Tapis}. Les deux afficheurs numériques indiquent les impulsions codeurs en temps réel.
+    \item \textbf{Vue Automatique — Options} (Figure~\ref{fig:man_hmi_manu_auto}b) : permet de configurer le cycle avant lancement (liste \textbf{Couleur entrante}, bascules \textbf{Mode Continu}, \textbf{Chargement/Dechargement} et \textbf{Semi Auto}, bouton \textbf{ACTIVATION}) et d'accéder aux sous-vues \textbf{Pilotage} et \textbf{Visuelle}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181704.png}}
+        \par\smallskip{\small (a) Vue Manuel (commandes directes et codeurs)}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181712.png}}
+        \par\smallskip{\small (b) Vue Automatique (sélection couleur et options)}
+    \end{minipage}
+    \caption{Vues Manuel et paramétrage du cycle Automatique sur SIMATIC HMI}
+    \label{fig:man_hmi_manu_auto}
+\end{figure}
+
+\subsection{Sous-vues de conduite : Pilotage et Visuelle}
+
+\begin{itemize}
+    \item \textbf{Sous-vue Pilotage} (Figure~\ref{fig:man_hmi_pil_vis}a) : affiche les compteurs numériques par couleur (\textbf{Blanc}, \textbf{Bleu}, \textbf{Rouge}), les voyants de positionnement du gerbeur le long des axes et du \textbf{tapis}, ainsi que les commandes de bras \textbf{Etirer} / \textbf{Rétracter}.
+    \item \textbf{Sous-vue Visuelle} (Figure~\ref{fig:man_hmi_pil_vis}b) : constitue le poste de conduite principal avec les boutons \textbf{Init}, \textbf{DCY}, \textbf{Stop}, les voyants d'état (\textbf{Attente}, \textbf{Process}, \textbf{Arret}) et le bouton logiciel \textbf{ARU}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181718.png}}
+        \par\smallskip{\small (a) Sous-vue Pilotage (compteurs et synoptique)}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181723.png}}
+        \par\smallskip{\small (b) Sous-vue Visuelle (Init, DCY, Stop, ARU)}
+    \end{minipage}
+    \caption{Sous-vues Pilotage et Visuelle de conduite automatique}
+    \label{fig:man_hmi_pil_vis}
+\end{figure}
+
+\subsection{Récapitulatif des commandes et Supervision Node-RED}
+
+Le Tableau~\ref{tab:man_commandes} synthétise l'ensemble des sélecteurs disponibles sur le pupitre SIMATIC HMI. En parallèle, l'écran de supervision \textbf{Node-RED} sur Raspberry Pi (Figure~\ref{fig:man_nodered}) offre une vue d'ensemble temps réel du magasin 3$\times$3, du stock par rangée (\texttt{0/3}) et total (\texttt{0/9}), du mode actif (\texttt{AUTO}, \texttt{SEMI-AUTO}, \texttt{MANU}), du sens (\texttt{CHARGE}, \texttt{DÉCHARGE}) et de la couleur sélectionnée.
+
+\begin{table}[H]
+    \centering
+    \caption{Récapitulatif des commandes disponibles sur le pupitre SIMATIC HMI}
+    \label{tab:man_commandes}
+    \renewcommand{\arraystretch}{1.28}
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{3.0cm}|X|}
         \hline
-        \textbf{Option / Sélecteur} & \textbf{États possibles} & \textbf{Comportement détaillé de la machine} \\
+        \rowcolor{slateDark!15}
+        \textbf{Commande / Sélecteur} & \textbf{États possibles} & \textbf{Comportement détaillé de la machine} \\
         \hline
-        \textbf{Mode Cycle unique (par défaut)} & Continu désactivé & À chaque début de cycle, la machine attend la présence produit (en chargement) \textbf{et} un appui physique sur le bouton Départ Cycle (\textbf{DCY}). \\
+        \textbf{Couleur entrante} & Rouge / Bleu / Blanc & Sélectionne la rangée cible (1 = Rouge, 2 = Bleu, 3 = Blanc). Modifiable uniquement avant le verrouillage du cycle. \\
         \hline
-        \textbf{Mode Continu} & Activé / Désactivé & Supprime l'attente d'un appui opérateur sur \textbf{DCY} entre deux cycles. En chargement, le cycle démarre automatiquement dès qu'un nouveau produit est détecté en zone d'entrée. \\
+        \textbf{Chargement / Dechargement} & OFF (Charg.) / ON (Décharg.) & Définit le sens de transfert : mise en stock depuis le convoyeur ou extraction du magasin vers la sortie. \\
         \hline
-        \textbf{Mode Semi-auto (Pas à pas)} & Activé / Désactivé & Mode dédié à la sécurité et au débogage. Le programme exécute une seule étape du GRAFCET (chargement ou déchargement), se met en pause, et attend une nouvelle validation \textbf{DCY} pour passer à l'étape suivante. \\
+        \textbf{Mode Continu} & OFF (Unique) / ON (Continu) & En OFF, attend un appui sur \textbf{DCY} pour chaque cycle. En ON, enchaîne automatiquement dès qu'une pièce est prête. \\
         \hline
-        \textbf{Sens d'opération} & Chargement / Déchargement & Définit si le chariot doit ranger un produit entrant dans une case libre (\textit{Chargement}) ou extraire un produit stocké vers la sortie (\textit{Déchargement}). \\
+        \textbf{Semi Auto} & OFF / ON & Mode pas à pas pour débogage : exécute une étape élémentaire et attend un nouvel appui \textbf{DCY} pour passer à la suivante. \\
         \hline
-        \textbf{Sélection Couleur} & Couleur 1 / 2 / 3 & Sélectionne la colonne cible correspondant au produit. Modifiable uniquement avant le levage du produit par le chariot. \\
+        \textbf{Init / DCY / Stop / ARU} & Boutons poussoirs & \textbf{Init} : prise d'origine ; \textbf{DCY} : départ cycle ; \textbf{Stop} : arrêt en fin de cycle ; \textbf{ARU} : coupure immédiate d'urgence. \\
         \hline
     \end{tabularx}
-    \caption{Récapitulatif des commandes disponibles sur l'interface IHM}
 \end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{src/sjsjj.JPG}
+    \caption{Tableau de bord temps réel sous Node-RED (Raspberry Pi)}
+    \label{fig:man_nodered}
+\end{figure}
 
 % ==============================================================================
 % 4. CONDUITE DES CYCLES DE PRODUCTION
 % ==============================================================================
-\section{Conduite d'un cycle de chargement et de déchargement}
+\section{Conduite des cycles et procédures opérateur}
 
 \subsection{Réaliser un chargement (mise en stock)}
 \begin{enumerate}
-    \item Vérifier que la zone d'entrée/sortie est vide et sélectionner l'option \textbf{Chargement} sur l'IHM.
-    \item Sélectionner la \textbf{couleur} correspondant au produit à stocker.
-    \item Déposer le produit sur la zone de chargement.
-    \item Appuyer sur \textbf{DCY} (ou laisser démarrer automatiquement si le \textbf{Mode Continu} est actif).
-    \item \textit{Déroulement automatique :} Le système vérifie qu'il reste au moins une case libre dans la colonne de la couleur choisie. Le chariot lève le produit (verrouillage de la couleur), se déplace jusqu'à la colonne et la ligne libre, dépose le produit, puis revient en position initiale devant le poste de chargement.
+    \item Vérifier que le voyant \textbf{Attente} est allumé et que le convoyeur est libre (\texttt{I2} et \texttt{I3} non occultées).
+    \item Dans \textbf{Automatique}, choisir la couleur dans \textbf{Couleur entrante} (Rouge, Bleu ou Blanc), placer \textbf{Chargement/Dechargement} sur \textbf{OFF} (Chargement) et activer \textbf{ACTIVATION}.
+    \item Déposer la pièce à l'entrée du convoyeur.
+    \item Ouvrir la sous-vue \textbf{Visuelle} et appuyer sur \textbf{DCY} (ou laisser démarrer automatiquement si \textbf{Mode Continu} est sur \textbf{ON}).
+    \item \textit{Déroulement automatique :} si la rangée dispose d'au moins une case libre ($< 3$), le convoyeur (\texttt{Q1}) amène la pièce en \texttt{I2}, le gerbeur la saisit (verrouillage couleur), la dépose au premier niveau libre du bas vers le haut, incrémente le compteur et revient en $(X_0, Y_0)$.
 \end{enumerate}
 
 \subsection{Réaliser un déchargement (sortie de stock)}
 \begin{enumerate}
-    \item Vérifier qu'aucun produit n'est déjà présent en zone de chargement/déchargement.
-    \item Sélectionner l'option \textbf{Déchargement} ainsi que la \textbf{couleur} du produit souhaité.
-    \item Valider le départ de cycle par un appui sur \textbf{DCY} (ou via le mode continu).
-    \item \textit{Déroulement automatique :} Le programme vérifie la disponibilité d'au moins un produit dans la colonne demandée. Le chariot rejoint la case occupée, prélève le produit, le ramène en zone de chargement/déchargement et le dépose.
-    \item \textbf{Action opérateur obligatoire :} Retirer le produit de la zone de sortie pour acquitter la fin du cycle et autoriser les opérations suivantes.
+    \item Vérifier qu'aucune pièce n'est déjà présente sur le convoyeur (\texttt{I2}/\texttt{I3} libres).
+    \item Dans \textbf{Automatique}, sélectionner la \textbf{Couleur entrante} souhaitée, basculer \textbf{Chargement / Dechargement} sur \textbf{ON} (Déchargement) et vérifier \textbf{ACTIVATION}.
+    \item Aller dans \textbf{Visuelle} et valider par un appui sur \textbf{DCY}.
+    \item \textit{Déroulement automatique :} si la rangée contient au moins une pièce ($> 0$), le gerbeur prélève la pièce du dernier niveau occupé (sommet de la colonne), la dépose sur le convoyeur et l'évacue vers la sortie (\texttt{Q2} jusqu'à \texttt{I3}).
+    \item \textbf{Action opérateur obligatoire :} retirer physiquement la pièce du convoyeur afin d'acquitter la fin de cycle et autoriser le cycle suivant.
 \end{enumerate}
 
-\begin{infobox}{Gestion automatique anti-surstockage et anti-rupture}
-    Avant chaque mouvement du chariot, le sous-programme d'analyse compare la couleur sélectionnée avec l'état des 3 lignes de la colonne associée. Si la colonne est pleine lors d'un chargement, ou vide lors d'un déchargement, le départ de cycle est automatiquement inhibé.
+\subsection{Reprise après Arrêt d'Urgence (ARU) ou passage en Mode Manuel}
+\begin{enumerate}
+    \item En cas de déclenchement d'un \textbf{ARU}, supprimer la cause du défaut et déverrouiller l'arrêt d'urgence.
+    \item Si une pièce est bloquée sur la fourche ou sur le convoyeur, passer en \textbf{Vue Manuel}, enclencher \textbf{ACTIVATION}, rétracter le cantilever (\textbf{arriere} jusqu'à \texttt{I6}) et dégager la pièce manuellement.
+    \item Revenir en \textbf{Paramètrage} (ou \textbf{Automatique} $\rightarrow$ \textbf{Visuelle}) pour acquitter les défauts (\textbf{Acquite}), puis lancer impérativement \textbf{Init} afin de réinitialiser le gerbeur.
+    \item Attendre l'allumage du voyant \textbf{Attente} avant de relancer un cycle avec \textbf{DCY}.
+\end{enumerate}
+
+\begin{infobox}{Protection anti-surstockage et anti-rupture}
+    Avant tout mouvement d'axe, le sous-programme d'évaluation (\texttt{Compteur\_Choix\_DB}) vérifie l'état de la colonne demandée. Si la rangée est pleine en chargement ($3/3$) ou vide en déchargement ($0/3$), le bit d'erreur s'active et bloque le départ cycle.
 \end{infobox}
+
+\subsection{Valeurs de calibration de référence (Vue Paramètrage)}
+
+En cas de réinitialisation des données (\textbf{Reset Data}) ou de dérive mécanique, le Tableau~\ref{tab:man_calib} rappelle les consignes calibrées à saisir dans l'écran \textbf{Paramètrage} du pupitre SIMATIC HMI.
+
+\begin{table}[H]
+    \centering
+    \caption{Consignes codeurs calibrées de référence (en impulsions)}
+    \label{tab:man_calib}
+    \renewcommand{\arraystretch}{1.15}
+    \small
+    \begin{tabularx}{\textwidth}{|X|c|c|X|c|c|}
+        \hline
+        \rowcolor{slateDark!15}
+        \textbf{Axe horizontal ($X$)} & \textbf{Var.} & \textbf{Valeur} & \textbf{Axe vertical ($Y$)} & \textbf{Var.} & \textbf{Valeur} \\
+        \hline
+        Convoyeur (Chargement) & $X_0$ & 10 & Convoyeur (Chargement) & $Y_0$ & 690 \\
+        \hline
+        Colonne 1 — Rouge & $X_1$ & 720 & Niveau 1 — Supérieur (Haut) & $Y_1$ & 100 \\
+        \hline
+        Colonne 2 — Bleu & $X_2$ & 1300 & Niveau 2 — Moyen (Milieu) & $Y_2$ & 430 \\
+        \hline
+        Colonne 3 — Blanc & $X_3$ & 1890 & Niveau 3 — Inférieur (Bas) & $Y_3$ & 860 \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\clearpage
 
 % ==============================================================================
 % 5. DIAGNOSTIC RAPIDE ET DÉPANNAGE
 % ==============================================================================
 \section{Guide de diagnostic rapide (Anomalies courantes)}
 
-\begin{tabularx}{\textwidth}{|p{4.2cm}|p{4.5cm}|X|}
+\begin{table}[H]
+\centering
+\caption{Diagnostic rapide des anomalies d'exploitation}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{4.6cm}|X|}
     \hline
+    \rowcolor{slateDark!15}
     \textbf{Symptôme constaté} & \textbf{Cause probable} & \textbf{Action corrective opérateur} \\
     \hline
-    La machine ne démarre pas malgré l'appui sur \textbf{DCY}. & Un produit est resté en zone de chargement/déchargement. & Retirer le produit présent sur le poste d'entrée/sortie afin de libérer le capteur de présence. \\
+    La machine ne démarre pas malgré l'appui sur \textbf{DCY}. & Une pièce reste présente sur le convoyeur (\texttt{I2}/\texttt{I3}) ou le bouton \textbf{Init} n'a pas été exécuté. & Retirer toute pièce du convoyeur, vérifier le voyant \textbf{Attente} et exécuter \textbf{Init} si nécessaire. \\
     \hline
-    Refus de lancement en mode \textbf{Chargement}. & La colonne correspondant à la couleur sélectionnée est pleine (3/3). & Vérifier la couleur sélectionnée sur l'IHM ou effectuer un déchargement préalable de cette couleur. \\
+    Refus de lancement en mode \textbf{Chargement}. & La rangée correspondant à la couleur sélectionnée est pleine ($3/3$). & Vérifier \textbf{Couleur entrante} ou effectuer un déchargement préalable de cette couleur. \\
     \hline
-    Refus de lancement en mode \textbf{Déchargement}. & Aucun produit de la couleur demandée n'est en stock (0/3). & Sélectionner une couleur disponible en rayon ou approvisionner le magasin. \\
+    Refus de lancement en mode \textbf{Déchargement}. & Aucune pièce de la couleur demandée n'est en stock ($0/3$). & Sélectionner une couleur disponible (voir compteurs dans \textit{Pilotage} ou sur Node-RED). \\
     \hline
-    Le chariot s'arrête après chaque mouvement élémentaire. & Le mode \textbf{Semi-auto (pas à pas)} est resté activé. & Désactiver le mode Semi-auto sur l'IHM pour repasser en cycle normal, ou valider chaque étape avec \textbf{DCY}. \\
+    Le chariot s'arrête après chaque mouvement élémentaire. & Le mode \textbf{Semi Auto} est activé. & Passer \textbf{Semi Auto} sur \textbf{OFF} pour un cycle complet, ou appuyer sur \textbf{DCY} à chaque étape. \\
     \hline
-    Impossible de changer la couleur sélectionnée. & Le chariot a déjà levé le produit (mémoire verrouillée). & Laisser le chariot ranger le produit, puis lancer un cycle de déchargement pour le récupérer. \\
+    Les boutons de la \textbf{Vue Manuel} ne répondent pas. & Le bouton de validation \textbf{ACTIVATION} n'est pas enclenché. & Appuyer sur \textbf{ACTIVATION} en haut de l'écran \textit{Manu} avant de piloter les axes. \\
+    \hline
+    Impossible de modifier la couleur en cours de cycle. & La couleur a déjà été verrouillée en mémoire (\texttt{\%MW102}). & Laisser le cycle se terminer, puis lancer un cycle de déchargement pour récupérer la pièce. \\
+    \hline
+    Décalage mécanique du chariot face aux alvéoles. & Perte de référence après mode Manuel/ARU ou dérive des cotes. & Lancer \textbf{Init} (prise d'origine \texttt{I1}/\texttt{I4}/\texttt{I6}) ; si le décalage persiste, ajuster les cotes dans \textbf{Paramètrage}. \\
+    \hline
+    Le Dashboard Node-RED ne se met plus à jour. & Perte de liaison réseau S7 ou Raspberry Pi hors tension. & Vérifier l'alimentation du Raspberry Pi et la connexion Ethernet avec l'automate Siemens. \\
     \hline
 \end{tabularx}
+\end{table}
 
 \end{document}

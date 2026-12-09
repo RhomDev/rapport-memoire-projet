@@ -1,4 +1,14 @@
 \babel@toc {french}{}\relax 
-\contentsline {figure}{\numberline {1}{\ignorespaces Logigramme général de supervision et d'autorisation de cycle}}{4}{figure.caption.2}%
-\contentsline {figure}{\numberline {2}{\ignorespaces Logigramme du cycle de chargement}}{5}{figure.caption.3}%
-\contentsline {figure}{\numberline {3}{\ignorespaces Logigramme du cycle de déchargement}}{5}{figure.caption.3}%
+\contentsline {figure}{\numberline {1}{\ignorespaces Vue générale et sous-ensembles de la maquette Fischertechnik}}{1}{figure.caption.1}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Repérage des entrées et sorties sur la maquette}}{3}{figure.caption.4}%
+\contentsline {figure}{\numberline {3}{\ignorespaces GEMMA de la cellule automatisée de rayonnage 3$\times $3}}{7}{figure.caption.6}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Logigramme général de supervision et d'autorisation de cycle}}{8}{figure.caption.7}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Logigramme du cycle de chargement}}{10}{figure.caption.8}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Logigramme du cycle de déchargement}}{10}{figure.caption.8}%
+\contentsline {figure}{\numberline {7}{\ignorespaces Réseau CONT d'autorisation et d'appel du bloc \texttt {"G7\_Auto\_chargement"} (\texttt {\%FB2}) sous TIA Portal}}{12}{figure.caption.9}%
+\contentsline {figure}{\numberline {8}{\ignorespaces Verrouillage mémoire de la couleur (\texttt {\%MW102}) et transfert depuis les DB partagés avec le Raspberry Pi}}{13}{figure.caption.10}%
+\contentsline {figure}{\numberline {9}{\ignorespaces Écrans d'accueil et de paramétrage du pupitre SIMATIC HMI}}{16}{figure.caption.12}%
+\contentsline {figure}{\numberline {10}{\ignorespaces Vues Manuel et configuration du mode Automatique sur SIMATIC HMI}}{16}{figure.caption.13}%
+\contentsline {figure}{\numberline {11}{\ignorespaces Sous-vues de suivi et de conduite automatique sur SIMATIC HMI}}{17}{figure.caption.14}%
+\contentsline {figure}{\numberline {12}{\ignorespaces Flux d'échange de données S7 et mise en forme dans Node-RED}}{17}{figure.caption.15}%
+\contentsline {figure}{\numberline {13}{\ignorespaces Interface de supervision temps réel sous Node-RED Dashboard}}{18}{figure.caption.16}%

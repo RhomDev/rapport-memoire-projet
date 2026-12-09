@@ -8,32 +8,49 @@
 \usepackage{float}
 \usepackage{caption}
 \usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
 \usepackage{enumitem}
 \usepackage{amsmath,amsfonts,amssymb}
 \usepackage{titlesec}
 \usepackage{fancyhdr}
-\usepackage{xcolor}
+\usepackage[table]{xcolor}
 \usepackage{microtype}
 \usepackage{tikz}
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+\usepackage{pdflscape}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds}
 \usepackage[colorlinks=true,linkcolor=blue!75!black,citecolor=blue!75!black,urlcolor=blue!75!black]{hyperref}
 
 % ==============================================================================
-% MÉTADONNÉES DU DOCUMENT (À ADAPTER)
+% MÉTADONNÉES DU DOCUMENT
 % ==============================================================================
 \newcommand{\universite}{UNIVERSITÉ CLERMONT AUVERGNE}
 \newcommand{\ville}{Clermont-Ferrand}
 \newcommand{\ecole}{École Universitaire de Physique et d'Ingénierie}
-\newcommand{\typeDoc}{Compte Rendu de Projet} % ou Compte Rendu de TP
+\newcommand{\typeDoc}{Compte Rendu de Projet}
 \newcommand{\niveau}{2\textsuperscript{e} année de Master}
-\newcommand{\specialite}{Spécialité : Automatique et Robotique}
-\newcommand{\titreDoc}{Automatisation d'une machine de rayonnage}
+\newcommand{\specialite}{Master Mécatronique — Automatique et Robotique}
+\newcommand{\titreDoc}{Commande et supervision d'un rayonnage haut automatisé}
 \newcommand{\dateDoc}{Décembre 2026}
+\newcommand{\anneeUniv}{2026--2027}
 \newcommand{\matiere}{Automatisme}
 \newcommand{\auteurs}{
     \textbf{Romaric PRADEAU} \\
-    \textbf{Prénom NOM 2}
+    \textbf{Inès TRARI}
 }
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{\node[shape=circle,draw,inner sep=1.5pt] (char) {#1};}}
+
+% --- Couleurs ---
+\definecolor{ucaBlue}{RGB}{45,115,140}
+\definecolor{bleuGantt}{RGB}{31,78,121}
+\definecolor{violetGantt}{RGB}{112,80,150}
+\definecolor{orangeGantt}{RGB}{220,140,55}
+\definecolor{enteteGantt}{RGB}{25,55,90}
+
+% --- Commandes pour le diagramme de Gantt ---
+\newcommand{\binome}{\cellcolor{bleuGantt}}
+\newcommand{\ines}{\cellcolor{violetGantt}}
+\newcommand{\romaric}{\cellcolor{orangeGantt}}
 
 % --- Mise en page ---
 \geometry{a4paper, margin=2cm, headheight=15pt, bottom=2.2cm}
@@ -81,7 +98,7 @@
 
 
 % ==============================================================================
-% PAGE DE GARDE (FORMAT MODÈLE)
+% PAGE DE GARDE
 % ==============================================================================
 \hypersetup{pageanchor=false}
 \begin{titlepage}
@@ -94,36 +111,38 @@
         \includegraphics[height=1.1cm]{img_garde/logo_eupi.png}
     \end{minipage}
 
-    \vspace*{1.6cm}
+    \vspace*{1.0cm}
 
     \begin{center}
         {\Large \universite}\\[0.2cm]
-        {\large \ville}\\[0.5cm]
+        {\large \ville}\\[0.4cm]
 
-        \rule{1.8cm}{0.5pt}\\[0.5cm]
+        \rule{1.8cm}{0.5pt}\\[0.4cm]
 
-        {\large \ecole}\\[0.5cm]
+        {\large \ecole}\\[0.4cm]
 
-        \rule{1.8cm}{0.5pt}\\[1.1cm]
+        \rule{1.8cm}{0.5pt}\\[0.8cm]
 
-        {\LARGE \textsc{\typeDoc}}\\[0.35cm]
-        {\large \niveau}\\[0.45cm]
+        {\LARGE \textsc{\typeDoc}}\\[0.3cm]
+        {\large \niveau}\\[0.35cm]
 
-        \rule{1cm}{0.5pt}\\[0.45cm]
+        \rule{1cm}{0.5pt}\\[0.35cm]
 
-        {\large \specialite}\\[1.6cm]
+        {\large \specialite}\\[1.0cm]
 
-        {\large \auteurs}\\[1.6cm]
+        {\huge \textbf{\color{ucaBlue}\titreDoc}}\\[0.9cm]
 
-        {\huge \textbf{\titreDoc}}
+        \includegraphics[width=0.62\textwidth,height=5.2cm,keepaspectratio]{src/ddd.JPG}\\[0.9cm]
+
+        {\large \auteurs}
     \end{center}
 
     \vfill
 
     \begin{flushleft}
         \large
-        \textbf{Date :} \dateDoc\\[0.3cm]
-        \textbf{Matière :} \matiere
+        \textbf{Matière :} \matiere \hfill \textbf{Année universitaire :} \anneeUniv\\
+        \textbf{Date :} \dateDoc
     \end{flushleft}
 \end{titlepage}
 \hypersetup{pageanchor=true}
@@ -136,9 +155,17 @@
 \section*{Introduction}
 \addcontentsline{toc}{section}{Introduction}
 
-Dans le cadre des systèmes automatisés de production et de logistique interne (intralogistique), le stockage et le déstockage automatisés permettent d'optimiser l'espace disponible tout en garantissant la traçabilité des flux de produits. Le présent projet porte sur la conception du programme automate et de l'interface homme-machine (IHM) d'une machine de rayonnage automatisée (transtockeur) organisée en une matrice de \textbf{3 colonnes et 3 lignes}, soit 9 emplacements de stockage.
+Dans le cadre des systèmes automatisés de production et de logistique interne (intralogistique), le stockage et le déstockage automatisés permettent d'optimiser l'espace disponible tout en garantissant la traçabilité des flux de produits. Le présent projet porte sur la conception du programme automate et de l'interface homme-machine (IHM) de supervision d'un rayonnage haut automatisé (transtockeur) organisé en une matrice de \textbf{3 rangées (colonnes) et 3 niveaux (lignes)}, soit 9 emplacements de stockage.
 
-L'objectif principal du système est d'assurer le rangement (chargement) et la récupération (déchargement) de produits différenciés par leur couleur, tout en garantissant la sûreté de fonctionnement : prévention du surstockage, détection de rupture de stock, verrouillage de la couleur en cours de transfert et sécurisation de la zone d'entrée/sortie. Ce rapport détaille l'architecture logicielle mise en place dans la première partie, puis présente les logigrammes des algorithmes de commande et de gestion des données dans la seconde partie.
+Le système étudié s'appuie sur une maquette \textbf{Fischertechnik} alimentée en 24~V (référence \texttt{536631}), permettant de transférer des pièces différenciées par leur couleur (\textbf{rouge}, \textbf{bleue} et \textbf{blanche}) entre une zone d'entrée/sortie (convoyeur) et les neuf alvéoles du rayonnage à l'aide d'un chariot automatisé à trois axes appelé \textbf{gerbeur}.
+
+Le travail a été mené en deux volets complémentaires :
+\begin{itemize}
+    \item \textbf{Commande automate et IHM locale sous TIA Portal :} structuration modulaire du programme en langage CONT (blocs fonctionnels et blocs de données), gestion des modes de marche et d'arrêt (GEMMA), asservissement des déplacements par comptage sur codeurs incrémentaux, sécurisation des cycles et création d'un pupitre opérateur complet sur \textbf{SIMATIC HMI} (vues Manuel, Automatique et Paramétrage).
+    \item \textbf{Supervision distante sous Node-RED sur Raspberry Pi :} communication bidirectionnelle avec l'automate via le protocole S7 (blocs de données partagés \texttt{DB9} et \texttt{DB14}) et réalisation d'un tableau de bord temps réel permettant à l'opérateur de visualiser l'état du stock et le déroulement des opérations.
+\end{itemize}
+
+Ce rapport présente tout d'abord la maquette matérielle et le cahier des charges, détaille ensuite l'architecture logicielle, le GEMMA, les logigrammes et les sécurités dans la deuxième partie, expose la mise en œuvre technique (blocs TIA Portal, écrans SIMATIC HMI, adaptation couleur, calibration des codeurs, supervision Node-RED) dans la troisième partie, puis conclut sur l'organisation de l'équipe, les difficultés rencontrées et les perspectives d'évolution.
 
 \clearpage
 \tableofcontents
@@ -149,86 +176,298 @@ L'objectif principal du système est d'assurer le rangement (chargement) et la r
 % ==============================================================================
 \pagenumbering{arabic}
 
-\part{Analyse fonctionnelle et architecture du programme}
+\part{Présentation du système et cahier des charges}
 
-\section{Présentation du système et organisation du rayonnage}
+\section{Présentation de la maquette Fischertechnik}
 
-La cellule de stockage est structurée autour d'un poste unique de chargement/déchargement (position initiale de référence) et d'un magasin matriciel à 9 cases :
-\begin{itemize}
-    \item \textbf{3 colonnes ($C_1, C_2, C_3$)} : chaque colonne est dédiée à une couleur de produit spécifique définie dans le programme.
-    \item \textbf{3 lignes ($L_1, L_2, L_3$)} : chaque colonne dispose ainsi d'une capacité maximale de $N_{\max} = 3$ produits.
-\end{itemize}
-
-\begin{table}[H]
-    \centering
-    \begin{tabular}{cccc}
-        \toprule
-        \textbf{Niveau / Ligne} & \textbf{Colonne 1 (Couleur A)} & \textbf{Colonne 2 (Couleur B)} & \textbf{Colonne 3 (Couleur C)} \\
-        \midrule
-        Ligne 3 (Haut) & Case $(1,3)$ & Case $(2,3)$ & Case $(3,3)$ \\
-        Ligne 2 (Milieu) & Case $(1,2)$ & Case $(2,2)$ & Case $(3,2)$ \\
-        Ligne 1 (Bas) & Case $(1,1)$ & Case $(2,1)$ & Case $(3,1)$ \\
-        \bottomrule
-    \end{tabular}
-    \caption{Structure matricielle du magasin de stockage (3 colonnes $\times$ 3 lignes)}
-    \label{tab:matrice_stock}
-\end{table}
-
-\section{Architecture modulaire du programme automate}
-
-Afin de garantir la lisibilité, la maintenabilité et la réutilisabilité du code, le programme a été structuré en \textbf{trois modules fonctionnels distincts} :
-\begin{enumerate}
-    \item \textbf{Le programme principal de gestion des modes et cycles} : gère les autorisations de démarrage (bouton \texttt{DCY}), la sélection du mode de marche (Manuel, Automatique, Semi-automatique pas à pas, Continu) et l'aiguillage vers le cycle de chargement ou de déchargement.
-    \item \textbf{Le sous-programme de gestion de données et choix d'emplacement} : assure le suivi en temps réel de l'occupation des 9 cases, compare la couleur sélectionnée avec l'état du stock et détermine les coordonnées $(C_i, L_j)$ de destination. Il bloque tout lancement de cycle en cas de colonne pleine (chargement) ou vide (déchargement).
-    \item \textbf{Le sous-programme de pilotage du chariot} : exécute les mouvements physiques (prise produit, déplacements horizontaux/verticaux vers la case cible, dépose ou extraction, et retour en position initiale devant le poste de chargement).
-\end{enumerate}
-
-\section{Verrouillages et sécurités logicielles}
-
-Deux mécanismes critiques assurent l'intégrité des données et la sécurité mécanique :
-\begin{itemize}
-    \item \textbf{Mémorisation dynamique de la couleur :} tant que le chariot n'a pas levé le produit dans la zone d'entrée, l'opérateur peut modifier la sélection de couleur sur l'IHM. Dès l'instant où le levage est effectué, la couleur est verrouillée en mémoire jusqu'à la fin complète du cycle. En cas d'erreur de sélection après levage, le produit doit être déchargé puis réintroduit.
-    \item \textbf{Contrôle d'encombrement de la zone de chargement/déchargement :} aucun nouveau cycle (chargement ou déchargement) ne peut démarrer tant qu'un produit est détecté présent sur le poste d'entrée/sortie à l'issue d'un déchargement. Le cycle n'est considéré comme acquitté qu'après le retrait physique du produit par l'opérateur.
-\end{itemize}
-
-\clearpage
-
-\part{Logigrammes de fonctionnement et algorithmes}
-
-\section{Logigramme général et gestion des autorisations}
-
-La Figure~\ref{fig:logigramme_general} illustre l'enchaînement principal au démarrage du système : vérification de la libération de la zone de transfert, gestion du mode \texttt{Continu} versus \texttt{Cycle unique (DCY)}, et appel au sous-programme d'évaluation du stock avant tout mouvement d'axe.
+La maquette Fischertechnik (24~V, réf. \texttt{536631}) reproduit à l'échelle réduite une cellule automatisée de stockage et de déstockage. Elle se compose de trois sous-ensembles principaux : le rayonnage haut de stockage, le convoyeur d'entrée et de sortie (zone de manutention) ainsi que le gerbeur assurant le transfert des pièces (Figure~\ref{fig:maquette_generale}).
 
 \begin{figure}[H]
     \centering
-    \begin{tikzpicture}[node distance=1.15cm]
+    \includegraphics[width=0.82\textwidth]{src/maque.JPG}
+    \caption{Vue générale et sous-ensembles de la maquette Fischertechnik}
+    \label{fig:maquette_generale}
+\end{figure}
+
+\subsection{Le rayonnage de stockage}
+
+La cellule de stockage est structurée autour d'un poste unique de chargement/déchargement (position initiale de référence devant le convoyeur) et d'un magasin matriciel à 9 cases réparties sur \textbf{3 rangées (colonnes)} et \textbf{3 niveaux (lignes)}. Chaque emplacement peut accueillir une pièce (capacité maximale $N_{\max} = 3$ pièces par rangée), et chaque colonne est dédiée à une couleur de produit spécifique :
+\begin{itemize}
+    \item \textbf{Rangée 1 (droite, côté gerbeur) :} dédiée aux pièces \textbf{rouges} (compteur \texttt{nb\_rang\_1}).
+    \item \textbf{Rangée 2 (milieu) :} dédiée aux pièces \textbf{bleues} (compteur \texttt{nb\_rang\_2}).
+    \item \textbf{Rangée 3 (gauche) :} dédiée aux pièces \textbf{blanches} (compteur \texttt{nb\_rang\_3}).
+\end{itemize}
+
+Le Tableau~\ref{tab:matrice_stock} résume l'organisation matricielle du magasin ainsi que la correspondance avec les coordonnées calibrées des axes horizontal ($X_i$) et vertical ($Y_j$).
+
+\begin{table}[H]
+    \centering
+    \caption{Structure matricielle du magasin de stockage (3 rangées $\times$ 3 niveaux)}
+    \label{tab:matrice_stock}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X *{3}{>{\centering\arraybackslash}p{3.6cm}}}
+        \toprule
+        \textbf{Niveau / Ligne} & \textbf{Rangée 1 — Rouge ($X_1$)} & \textbf{Rangée 2 — Bleu ($X_2$)} & \textbf{Rangée 3 — Blanc ($X_3$)} \\
+        \midrule
+        Niveau 3 — Supérieur ($Y_1$) & Case $(1,3)$ & Case $(2,3)$ & Case $(3,3)$ \\
+        Niveau 2 — Moyen ($Y_2$)     & Case $(1,2)$ & Case $(2,2)$ & Case $(3,2)$ \\
+        Niveau 1 — Inférieur ($Y_3$) & Case $(1,1)$ & Case $(2,1)$ & Case $(3,1)$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\subsection{Le convoyeur d'entrée et de sortie}
+
+Le convoyeur permet d'acheminer les pièces déposées par l'opérateur vers la zone de prise du gerbeur lors du chargement, et de les évacuer vers l'extérieur lors du déchargement.
+
+Son entraînement est assuré par le moteur \textbf{M1}, piloté dans les deux sens par les sorties \texttt{Q1} et \texttt{Q2} de l'automate. Deux barrières lumineuses assurent le suivi de présence et de déplacement des pièces sur la bande :
+\begin{itemize}
+    \item \texttt{I2} : barrière lumineuse intérieure (côté gerbeur).
+    \item \texttt{I3} : barrière lumineuse extérieure (côté opérateur).
+\end{itemize}
+
+\subsection{Le gerbeur}
+
+Le gerbeur est le chariot élévateur chargé de transférer les pièces entre le convoyeur et les neuf emplacements du rayonnage. Il possède trois axes de déplacement indépendants :
+\begin{itemize}
+    \item \textbf{Axe horizontal ($X$) :} déplace le gerbeur entre le convoyeur et les trois rangées du rayonnage. Il est entraîné par le moteur \textbf{M2} (sorties \texttt{Q3} et \texttt{Q4}). Sa position est suivie par les codeurs \texttt{B1} et \texttt{B2}, et son référencement (origine) est assuré par le capteur \texttt{I1}.
+    \item \textbf{Axe vertical ($Y$) :} positionne la fourche à la hauteur des trois niveaux de stockage ou du convoyeur. Il est entraîné par le moteur \textbf{M3} (sorties \texttt{Q5} et \texttt{Q6}), suivi par les codeurs \texttt{B3} et \texttt{B4}, avec référencement en partie haute par le capteur \texttt{I4}.
+    \item \textbf{Axe du cantilever (bras télescopique) :} permet d'avancer ou de reculer la fourche afin de prélever ou de déposer une pièce dans une alvéole ou sur le convoyeur. Il est entraîné par le moteur \textbf{M4} (sorties \texttt{Q7} et \texttt{Q8}) ; deux capteurs de fin de course, \texttt{I5} (avant) et \texttt{I6} (arrière), détectent ses positions de référence.
+\end{itemize}
+
+\subsection{Récapitulatif des entrées et sorties}
+
+Le Tableau~\ref{tab:entrees_sorties} et la Figure~\ref{fig:reperage_es} présentent l'affectation des entrées et sorties utilisées sur l'automate pour commander et contrôler la maquette.
+
+\begin{table}[H]
+    \centering
+    \caption{Récapitulatif des entrées et sorties de l'automate}
+    \label{tab:entrees_sorties}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabularx}{\textwidth}{|c|c|X|}
+        \hline
+        \rowcolor{gray!25}
+        \textbf{Adresse} & \textbf{Type} & \textbf{Fonction} \\
+        \hline
+        \texttt{I1} & Entrée TOR & Capteur de référence de l'axe horizontal \\
+        \hline
+        \texttt{I2} & Entrée TOR & Barrière lumineuse intérieure du convoyeur \\
+        \hline
+        \texttt{I3} & Entrée TOR & Barrière lumineuse extérieure du convoyeur \\
+        \hline
+        \texttt{I4} & Entrée TOR & Capteur de référence de l'axe vertical \\
+        \hline
+        \texttt{I5} & Entrée TOR & Capteur de référence avant du cantilever \\
+        \hline
+        \texttt{I6} & Entrée TOR & Capteur de référence arrière du cantilever \\
+        \hline
+        \texttt{B1 / B2} & Entrées rapides & Codeur incrémental de l'axe horizontal (quadrature) \\
+        \hline
+        \texttt{B3 / B4} & Entrées rapides & Codeur incrémental de l'axe vertical (quadrature) \\
+        \hline
+        \texttt{Q1 / Q2} & Sorties TOR & Commande du moteur M1 : convoyeur (entrée / sortie) \\
+        \hline
+        \texttt{Q3 / Q4} & Sorties TOR & Commande du moteur M2 : axe horizontal \\
+        \hline
+        \texttt{Q5 / Q6} & Sorties TOR & Commande du moteur M3 : axe vertical (descente / montée) \\
+        \hline
+        \texttt{Q7 / Q8} & Sorties TOR & Commande du moteur M4 : bras télescopique (avant / arrière) \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{src/jdh.JPG}
+    \caption{Repérage des entrées et sorties sur la maquette}
+    \label{fig:reperage_es}
+\end{figure}
+
+\clearpage
+
+\section{Cahier des charges}
+
+\subsection{Besoins fonctionnels}
+
+La commande du rayonnage automatisé doit répondre aux exigences fonctionnelles suivantes :
+\begin{itemize}
+    \item \textbf{Chargement :} récupérer une pièce déposée sur la bande transporteuse et la transférer vers le premier emplacement disponible dans la rangée correspondant à sa couleur.
+    \item \textbf{Déchargement :} prélever une pièce dans la rangée de la couleur demandée et la déposer sur la bande transporteuse afin de l'évacuer.
+    \item \textbf{Gestion des modes de fonctionnement :} permettre à l'opérateur de choisir entre les modes \textbf{Automatique} (cycle unique ou continu), \textbf{Semi-automatique} (pas à pas) et \textbf{Manuel}.
+    \item \textbf{Sécurité de l'installation :} assurer la gestion des fonctions de sécurité, notamment l'arrêt d'urgence (ARU), l'arrêt en fin de cycle, la prise d'origine et le contrôle d'encombrement de la zone de transfert.
+    \item \textbf{Supervision :} permettre de visualiser en temps réel l'état complet du système : occupation des 9 alvéoles, compteurs par couleur, mode de fonctionnement, sens d'opération et couleur sélectionnée.
+\end{itemize}
+
+\subsection{Contraintes techniques et contrainte particulière}
+
+Le développement doit respecter les contraintes techniques suivantes :
+\begin{itemize}
+    \item Respecter strictement le câblage de la maquette ainsi que l'affectation des entrées et sorties de l'automate.
+    \item Exploiter les capteurs de référence, les barrières lumineuses et les codeurs incrémentaux pour piloter avec précision les déplacements du gerbeur.
+    \item Calibrer et mémoriser les positions des neuf alvéoles et de la bande transporteuse.
+    \item Garantir la cohérence temps réel entre les états internes du programme automate (\texttt{DB9}) et les informations affichées sur l'interface Node-RED.
+\end{itemize}
+
+\textbf{Contrainte particulière :} la maquette mise à disposition ne comportait pas de capteur de détection de couleur fonctionnel. La sélection de la couleur repose donc sur une saisie opérateur avant le démarrage du cycle, accompagnée d'un mécanisme logiciel de verrouillage pour prévenir toute incohérence en cours de transfert.
+
+\clearpage
+
+\part{Architecture logicielle, modes de marche et logigrammes}
+
+\section{Architecture modulaire du programme automate}
+
+Afin de garantir la lisibilité, la maintenabilité et la réutilisabilité du code sous \textbf{TIA Portal}, le programme automate a été structuré autour de blocs fonctionnels (FB) et de blocs de données d'instance ou globaux (DB) formant \textbf{trois modules fonctionnels distincts} :
+\begin{enumerate}
+    \item \textbf{Programme principal de gestion des modes et des cycles (\texttt{G7\_GEMMA\_DB}) :} gère les autorisations de démarrage (bouton \texttt{DCY}), la sélection du mode de marche (Manuel, Automatique cycle unique, Continu, Semi-automatique pas à pas), la sécurité (ARU, arrêt en fin de cycle) et l'aiguillage vers le cycle de chargement ou de déchargement.
+    \item \textbf{Sous-programme de gestion des données et choix d'emplacement (\texttt{Compteur\_\allowbreak Choix\_\allowbreak DB}, \texttt{DB9}/\texttt{DB14}) :} centralise l'état du magasin (\texttt{nb\_rang\_1} à \texttt{nb\_rang\_3}) et la couleur sélectionnée (\texttt{IHM\_\allowbreak CHOIX\_\allowbreak COLOR} / \texttt{COLOR}), vérifie la faisabilité du cycle et détermine les coordonnées cibles (\texttt{rang\_out}, \texttt{niveau\_out}). Il active un bit d'erreur (\texttt{error}) et interdit tout démarrage si la rangée est pleine en chargement ou vide en déchargement.
+    \item \textbf{Sous-programmes de pilotage des cycles (\texttt{\%FB2} \texttt{G7\_\allowbreak Auto\_\allowbreak chargement} et \texttt{G7\_\allowbreak Auto\_\allowbreak dechargement\_\allowbreak DB}) :} exécutent les mouvements physiques coordonnés (convoyage, déplacement horizontal et vertical par comptage d'impulsions \texttt{\%ID920}/\texttt{\%ID925}, manipulation par cantilever, prise d'origine).
+\end{enumerate}
+
+Le Tableau~\ref{tab:modes_marche} récapitule les modes de fonctionnement intégrés au programme principal.
+
+\begin{table}[H]
+    \centering
+    \caption{Synthèse des modes de fonctionnement et commandes associées}
+    \label{tab:modes_marche}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.3cm}|X|}
+        \hline
+        \rowcolor{gray!25}
+        \textbf{Mode / Option} & \textbf{Comportement du système} \\
+        \hline
+        \textbf{Automatique — Cycle unique} & Mode par défaut. Attend la présence pièce (en chargement) et un appui sur \texttt{DCY} pour exécuter un cycle complet. \\
+        \hline
+        \textbf{Automatique — Continu} & Supprime l'attente d'appui sur \texttt{DCY} entre deux cycles ; en chargement, le cycle démarre dès la détection d'une nouvelle pièce sur le convoyeur (zone E/S libre). \\
+        \hline
+        \textbf{Semi-automatique (Pas à pas)} & Mode dédié à la mise au point : le programme s'arrête après chaque étape élémentaire et attend une nouvelle impulsion \texttt{DCY} pour poursuivre. \\
+        \hline
+        \textbf{Manuel} & Permet le pilotage direct et indépendant des moteurs (\texttt{M1} à \texttt{M4}) pour la maintenance, le dégagement de pièces ou la calibration. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\section{Étude des modes de marches et d'arrêts (GEMMA)}
+
+La structuration des modes de marche et d'arrêt s'appuie sur un \textbf{GEMMA} (Figure~\ref{fig:gemma_projet}) adapté aux contraintes de la cellule de stockage :
+\begin{itemize}
+    \item \textbf{PZ $\rightarrow$ A6 $\rightarrow$ A1 :} à la mise sous tension, le système exécute la séquence de prise d'origine (\textbf{A6}) en ramenant le cantilever en arrière (\texttt{I6}), puis le chariot aux capteurs de référence vertical (\texttt{I4}) et horizontal (\texttt{I1}), avant de se positionner devant le convoyeur $(X_0, Y_0)$. Une fois les conditions initiales (\textbf{CI}) satisfaites et la zone d'entrée/sortie libre, le système entre en attente dans l'état \textbf{A1}.
+    \item \textbf{A1 $\rightarrow$ F1 $\rightarrow$ A2 $\rightarrow$ A1 :} dès sélection de la couleur, du sens (Chargement/Déchargement) et validation \texttt{DCY} (ou en mode Continu), la production normale (\textbf{F1}) s'exécute. Une demande d'arrêt entraîne l'achèvement du cycle en cours (\textbf{A2}) avant le retour en \textbf{A1}.
+    \item \textbf{F4 et F5 :} l'opérateur peut basculer en mode \textbf{Manuel (F4)} depuis l'état initial (avec passage obligatoire par \textbf{A6} au retour en mode automatique pour réactualiser les références codeurs), ou activer le mode \textbf{Semi-automatique pas à pas (F5)} lors des phases de test.
+    \item \textbf{D1 $\rightarrow$ A5 $\rightarrow$ A6 :} tout appui sur l'arrêt d'urgence ou défaut critique coupe immédiatement la puissance des actionneurs (\textbf{D1}). Après déverrouillage, une phase de préparation et de dégagement (\textbf{A5}) précède la réinitialisation complète (\textbf{A6}).
+\end{itemize}
+
+\begin{landscape}
+\begin{figure}[p]
+    \centering
+    \resizebox{0.96\linewidth}{!}{%
+    \begin{tikzpicture}[
+        font=\sffamily\small,
+        gemma_active/.style={draw=black, very thick, fill=white, rectangle, minimum width=3.9cm, minimum height=1.9cm, align=center},
+        gemma_init/.style={draw=black, double, ultra thick, fill=blue!6, rectangle, minimum width=4.0cm, minimum height=1.9cm, align=center},
+        prod_frame/.style={draw=black!80, dashed, very thick, inner sep=16pt, rounded corners=3pt},
+        trans/.style={->, >=Stealth, thick, black},
+        tlabel/.style={font=\footnotesize\bfseries, fill=white, inner sep=2.5pt, align=center, rounded corners=1pt}
+    ]
+
+    % --- TITRES DES FAMILLES ---
+    \node[font=\bfseries\small, anchor=west] (title_a) at (1.5, 12.5) {\circled{A} PROCÉDURES D'ARRÊT ET DE REMISE EN ROUTE};
+    \node[font=\bfseries\small, anchor=west] (title_f) at (16.5, 12.5) {\circled{F} PROCÉDURES DE FONCTIONNEMENT};
+    \node[font=\bfseries\small, anchor=west] (title_d) at (1.5, -1.6) {\circled{D} PROCÉDURES DE DÉFAILLANCE};
+
+    % --- PZ : HORS ÉNERGIE ---
+    \node[gemma_active, minimum width=1.9cm, minimum height=11.6cm] (PZ) at (0, 5.3) {\textbf{PZ}\\[0.3cm]Machine\\hors\\énergie};
+
+    % --- FAMILLE A : ARRÊT ET REMISE EN ROUTE ---
+    \node[gemma_active] (A6) at (4.4, 10.0) {\textbf{A6}\\Mise PO en état initial\\{\footnotesize \textit{Prise origine I1, I4, I6 $\rightarrow$ ($X_0,Y_0$)}}};
+    \node[gemma_init]   (A1) at (10.2, 10.0) {\textbf{A1}\\Arrêt dans l'état initial\\{\footnotesize \textit{Attente cycle / Zone E/S libre}}};
+    \node[gemma_active] (A5) at (4.4, 4.4)  {\textbf{A5}\\Préparation remise en route\\{\footnotesize \textit{Dégagement produit / Init}}};
+    \node[gemma_active, minimum width=3.4cm] (A2) at (10.2, 4.4) {\textbf{A2}\\Arrêt demandé\\fin de cycle};
+
+    % --- FAMILLE F : FONCTIONNEMENT ---
+    \node[gemma_active, minimum width=8.0cm, minimum height=2.3cm] (F1) at (17.5, 4.4) {\textbf{F1 — PRODUCTION NORMALE}\\[3pt]{\footnotesize Cycles Chargement / Déchargement par couleur}\\{\footnotesize Verrouillage couleur au levage \& Gestion stock 3$\times$3}};
+    \node[gemma_active, minimum width=3.8cm] (F4) at (26.2, 10.0) {\textbf{F4}\\Marche vérif. désordre\\{\footnotesize \textit{Mode Manuel (M1--M4)}}};
+    \node[gemma_active, minimum width=3.8cm] (F5) at (26.2, 4.4)  {\textbf{F5}\\Marche vérif. ordre\\{\footnotesize \textit{Mode Semi-auto (pas à pas)}}};
+
+    % --- FAMILLE D : DÉFAILLANCE ---
+    \node[gemma_active, minimum width=9.6cm, minimum height=1.5cm] (D1) at (7.3, -0.3) {\textbf{D1 — ARRÊT D'URGENCE / DÉFAUT CRITIQUE}\\[2pt]{\footnotesize Coupure puissance actionneurs \& blocage mouvements}};
+
+    % --- CADRE ZONE DE PRODUCTION ---
+    \begin{pgfonlayer}{background}
+        \node[prod_frame, fit=(A2) (F1) (F5)] (prod) {};
+        \node[font=\bfseries\footnotesize, fill=white, inner sep=3pt] at ([xshift=-2.5cm]prod.north) {ZONE DE PRODUCTION};
+    \end{pgfonlayer}
+
+    % --- TRANSITIONS ---
+    % 1. PZ -> A6
+    \draw[trans] (PZ.east |- A6.west) -- node[tlabel, above=2pt] {Mise sous\\tension} (A6.west);
+
+    % 2. A6 -> A1 (Transition CI)
+    \draw[trans, ultra thick, blue!80!black] (A6.east) -- node[tlabel, above=3pt, text=blue!80!black] {CI} (A1.west);
+
+    % 3. A1 -> F1
+    \draw[trans] ([yshift=-3mm]A1.east) -- ++(2.6,0) |- node[tlabel, pos=0.25, right=3pt] {Sélection Couleur\\+ Charg./Décharg.\\+ DCY (ou Continu)} ([xshift=-1.0cm]F1.north);
+
+    % 4. F1 -> A2 -> A1
+    \draw[trans] (F1.west) -- node[tlabel, above=2pt] {Arrêt fin\\de cycle} (A2.east);
+    \draw[trans] (A2.north) -- node[tlabel, left=3pt] {Chariot pos. init.\\\& Zone E/S libre} (A1.south);
+
+    % 5. A1 <-> F4 (Mode Manuel)
+    \draw[trans] ([yshift=3mm]A1.east) -- node[tlabel, above=2pt] {Mode Manuel} (F4.west);
+    \draw[trans] (F4.north) -- ++(0,0.7) -| node[tlabel, pos=0.25, above=2pt] {Retour Mode Auto} (A6.north);
+
+    % 6. F1 <-> F5 (Mode Semi-auto)
+    \draw[trans] ([yshift=3mm]F1.east) -- node[tlabel, above=2pt] {Mode Semi-auto} ([yshift=3mm]F5.west);
+    \draw[trans] ([yshift=-3mm]F5.west) -- node[tlabel, below=2pt] {Fin Semi-auto} ([yshift=-3mm]F1.east);
+
+    % 7. F1 -> D1 -> A5 -> A6 (Sécurité / AU)
+    \draw[trans, red!80!black] (F1.south) |- node[tlabel, pos=0.75, above=2pt, text=red!80!black] {Arrêt d'Urgence (AU)} (D1.east);
+    \draw[trans] ([xshift=-2.9cm]D1.north) -- node[tlabel, right=3pt] {Déverrouillage AU} (A5.south);
+    \draw[trans] (A5.north) -- node[tlabel, right=3pt] {Réarmement} (A6.south);
+
+    \end{tikzpicture}%
+    }
+    \caption{GEMMA de la cellule automatisée de rayonnage 3$\times$3}
+    \label{fig:gemma_projet}
+\end{figure}
+\end{landscape}
+
+\section{Logigramme général et gestion des autorisations}
+
+La Figure~\ref{fig:logigramme_general} illustre l'enchaînement principal au démarrage du système : vérification de la libération de la zone de transfert (barrières lumineuses \texttt{I2}/\texttt{I3}), gestion du mode \textbf{Continu} versus \textbf{Cycle unique (\texttt{DCY})}, et appel au sous-programme d'évaluation du stock (\texttt{DB9}) avant tout mouvement d'axe.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=0.86, transform shape]
         \node (start) [startstop] {DÉBUT PROGRAMME};
-        \node (init) [process, below of=start] {Initialisation IHM \& Vérification position initiale chariot};
-        \node (zone_libre) [decision, below=0.8cm of init] {Zone E/S libre ?};
-        \node (wait_retrait) [process, right=1.6cm of zone_libre, text width=3.5cm] {Attente retrait produit par l'opérateur};
-        \node (mode_cont) [decision, below=0.9cm of zone_libre] {Mode Continu actif ?};
-        \node (wait_dcy) [process, left=1.6cm of mode_cont, text width=3.4cm] {Attente appui bouton \textbf{DCY}};
-        \node (wait_prod) [decision, below=0.9cm of mode_cont] {Condition produit satisfaite ?};
-        \node (sub_stock) [subprog, below=0.8cm of wait_prod] {SP Gestion Stock : Vérification place libre / produit dispo};
-        \node (ok_stock) [decision, below=0.8cm of sub_stock] {Autorisation cycle OK ?};
-        \node (err_ihm) [process, right=1.6cm of ok_stock, text width=3.5cm] {Affichage alarme IHM (Plein / Vide) \& Blocage};
-        \node (dispatch) [decision, below=0.9cm of ok_stock] {Mode Chargement ?};
-        \node (cyc_ch) [subprog, below left=0.8cm and 0.4cm of dispatch, text width=3.5cm] {Exécution Cycle CHARGEMENT};
-        \node (cyc_dech) [subprog, below right=0.8cm and 0.4cm of dispatch, text width=3.5cm] {Exécution Cycle DÉCHARGEMENT};
+        \node (init) [process, below=0.55cm of start] {Initialisation \texttt{DB9} \& Prise d'origine gerbeur ($X_0, Y_0$)};
+        \node (zone_libre) [decision, below=0.65cm of init] {Zone E/S libre (\texttt{I2},\texttt{I3}) ?};
+        \node (wait_retrait) [process, right=1.5cm of zone_libre, text width=3.5cm] {Attente retrait produit par l'opérateur};
+        \node (mode_cont) [decision, below=0.7cm of zone_libre] {Mode Continu actif ?};
+        \node (wait_dcy) [process, left=1.5cm of mode_cont, text width=3.4cm] {Attente appui bouton \textbf{DCY}};
+        \node (wait_prod) [decision, below=0.95cm of mode_cont] {Condition produit satisfaite ?};
+        \node (sub_stock) [subprog, below=0.65cm of wait_prod] {SP Gestion Stock : Vérification \texttt{nb\_rang\_x} / \texttt{choix\_color}};
+        \node (ok_stock) [decision, below=0.65cm of sub_stock] {Autorisation cycle OK ?};
+        \node (err_ihm) [process, right=1.5cm of ok_stock, text width=3.5cm] {Signalisation défaut (Plein / Vide) \& Blocage};
+        \node (dispatch) [decision, below=0.7cm of ok_stock] {Sens Chargement ?};
+        \node (cyc_ch) [subprog, below left=0.65cm and 0.4cm of dispatch, text width=3.5cm] {Exécution Cycle CHARGEMENT};
+        \node (cyc_dech) [subprog, below right=0.65cm and 0.4cm of dispatch, text width=3.5cm] {Exécution Cycle DÉCHARGEMENT};
 
         \draw [arrow] (start) -- (init);
         \draw [arrow] (init) -- (zone_libre);
         \draw [arrow] (zone_libre) -- node[labelnode, above] {Non} (wait_retrait);
-        \draw [arrow] (wait_retrait) |- (zone_libre);
+        \draw [arrow] (wait_retrait.north) |- ($(init.south)!0.5!(zone_libre.north)$);
         \draw [arrow] (zone_libre) -- node[labelnode, right] {Oui} (mode_cont);
         \draw [arrow] (mode_cont) -- node[labelnode, above] {Non} (wait_dcy);
         \draw [arrow] (wait_dcy) |- (wait_prod);
-        \draw [arrow] (mode_cont) -- node[labelnode, right] {Oui} (wait_prod);
-        \draw [arrow] (wait_prod.west) -- ++(-0.6,0) |- node[labelnode, near start, left] {Non} (wait_prod.west);
+        \draw [arrow] (mode_cont) -- node[labelnode, pos=0.32, right] {Oui} (wait_prod);
+        \draw [arrow] (wait_prod.east) -- ++(0.65,0) |- node[labelnode, pos=0.25, right] {Non} ($(mode_cont.south)!0.72!(wait_prod.north)$);
         \draw [arrow] (wait_prod) -- node[labelnode, right] {Oui} (sub_stock);
         \draw [arrow] (sub_stock) -- (ok_stock);
         \draw [arrow] (ok_stock) -- node[labelnode, above] {Non} (err_ihm);
-        \draw [arrow] (err_ihm) |- (zone_libre);
+        \draw [arrow] (err_ihm.east) -- ++(0.6,0) |- ($(init.south)!0.5!(zone_libre.north)$);
         \draw [arrow] (ok_stock) -- node[labelnode, right] {Oui} (dispatch);
         \draw [arrow] (dispatch) -| node[labelnode, above] {Oui} (cyc_ch);
         \draw [arrow] (dispatch) -| node[labelnode, above] {Non} (cyc_dech);
@@ -237,9 +476,33 @@ La Figure~\ref{fig:logigramme_general} illustre l'enchaînement principal au dé
     \label{fig:logigramme_general}
 \end{figure}
 
-\section{Logigrammes détaillés des cycles de chargement et déchargement}
+\section{Cycles détaillés de chargement et de déchargement}
 
-Les cycles de chargement et de déchargement fonctionnent de manière symétrique (Figures~\ref{fig:cycle_chargement} et~\ref{fig:cycle_dechargement}). En mode \textbf{Semi-automatique}, une validation opérateur (\texttt{DCY}) est exigée entre chacune des étapes représentées ci-dessous afin de permettre le débogage pas à pas.
+Les cycles de chargement et de déchargement fonctionnent de manière symétrique (Figures~\ref{fig:cycle_chargement} et~\ref{fig:cycle_dechargement}). En mode \textbf{Semi-automatique}, une validation opérateur (\texttt{DCY}) est exigée entre chacune des étapes représentées afin de permettre la mise au point pas à pas.
+
+\subsection{Cycle de chargement}
+
+Le cycle de chargement assure le transfert d'une pièce depuis le convoyeur vers la première alvéole disponible de sa rangée :
+\begin{enumerate}
+    \item L'opérateur dépose une pièce sur le convoyeur, sélectionne sa couleur (\texttt{choix\_color}) et le sens « Chargement », puis lance le cycle via \texttt{DCY} (ou automatiquement en mode Continu).
+    \item Le sous-programme de stock vérifie le compteur \texttt{nb\_rang\_x} de la rangée cible : s'il vaut $3$, la rangée est pleine, le cycle est refusé et une erreur est signalée.
+    \item La bande transporteuse avance via la sortie \texttt{Q1} jusqu'à détection de la pièce par la barrière lumineuse intérieure \texttt{I2}, puis s'arrête.
+    \item Le gerbeur étant en position de prise devant le convoyeur $(X_0, Y_0)$, le cantilever avance (\texttt{Q7} jusqu'à \texttt{I5}), le gerbeur soulève la pièce (\texttt{Q6}) — ce qui déclenche le \textbf{verrouillage mémoire} de la couleur sélectionnée — puis le cantilever recule (\texttt{Q8} jusqu'à \texttt{I6}).
+    \item Le gerbeur se déplace horizontalement (\texttt{Q3}/\texttt{Q4}, codeurs \texttt{B1}/\texttt{B2}) vers la colonne $X_i$ et verticalement (\texttt{Q5}/\texttt{Q6}, codeurs \texttt{B3}/\texttt{B4}) jusqu'au niveau libre $L_{\text{libre}}$ correspondant.
+    \item Le cantilever avance (\texttt{Q7}), le gerbeur s'abaisse légèrement (\texttt{Q5}) pour déposer la pièce dans l'alvéole, puis le cantilever recule (\texttt{Q8}).
+    \item Le compteur \texttt{nb\_rang\_x} est incrémenté, la couleur verrouillée est libérée et le gerbeur retourne en position d'attente $(X_0, Y_0)$.
+\end{enumerate}
+
+\subsection{Cycle de déchargement}
+
+Le cycle de déchargement exécute la séquence inverse :
+\begin{enumerate}
+    \item Après vérification que la zone d'entrée/sortie est libre (\texttt{I2} et \texttt{I3} non occultées), l'opérateur sélectionne la couleur souhaitée et lance le cycle en sens « Déchargement ».
+    \item Si le compteur \texttt{nb\_rang\_x} de la rangée correspondante vaut $0$, le cycle est interdit et une erreur de rupture de stock est signalée. Sinon, la couleur est verrouillée et la dernière case occupée $(C_i, L_{\text{occ}})$ est identifiée.
+    \item Le gerbeur rejoint la case $(X_i, Y_j)$, avance le cantilever (\texttt{Q7}), lève la pièce (\texttt{Q6}) puis rétracte le cantilever (\texttt{Q8}).
+    \item Le compteur \texttt{nb\_rang\_x} est décrémenté et le gerbeur revient devant le convoyeur $(X_0, Y_0)$, dépose la pièce sur la bande et commande l'évacuation via \texttt{Q2} jusqu'à la barrière extérieure \texttt{I3}.
+    \item Le système reste en attente du retrait physique de la pièce par l'opérateur pour acquitter la fin de cycle et autoriser le cycle suivant.
+\end{enumerate}
 
 \begin{figure}[H]
     \centering
@@ -250,12 +513,12 @@ Les cycles de chargement et de déchargement fonctionnent de manière symétriqu
             every node/.append style={inner sep=6pt, align=center}
         ]
             \node (c_start) [startstop] {CYCLE CHARGEMENT};
-            \node (c1) [process, below=0.55cm of c_start, text width=5.6cm] {1. Prise et levage du produit en zone d'entrée};
-            \node (c2) [process, below=0.55cm of c1, text width=5.6cm, fill=yellow!15] {2. \textbf{Verrouillage mémoire} de la couleur sélectionnée};
-            \node (c3) [subprog, below=0.55cm of c2, text width=5.6cm] {3. SP Pilote : Déplacement vers colonne $C_i$ et ligne libre $L_{\text{libre}}$};
-            \node (c4) [process, below=0.55cm of c3, text width=5.6cm] {4. Dépose du produit dans le rayon et incrémentation stock};
-            \node (c5) [subprog, below=0.55cm of c4, text width=5.6cm] {5. SP Pilote : Retour chariot en position initiale};
-            \node (c_end) [startstop, below=0.55cm of c5] {FIN CHARGEMENT};
+            \node (c1) [process, below=0.5cm of c_start, text width=5.6cm] {1. Convoyage (\texttt{Q1}) jusqu'à \texttt{I2}, prise (\texttt{Q7}) \& levage (\texttt{Q6})};
+            \node (c2) [process, below=0.5cm of c1, text width=5.6cm, fill=yellow!15] {2. \textbf{Verrouillage mémoire} de \texttt{choix\_color} \& retrait (\texttt{Q8})};
+            \node (c3) [subprog, below=0.5cm of c2, text width=5.6cm] {3. SP Pilote : Déplacement vers colonne $X_i$ et niveau $L_{\text{libre}}$};
+            \node (c4) [process, below=0.5cm of c3, text width=5.6cm] {4. Dépose (\texttt{Q7}, \texttt{Q5}, \texttt{Q8}) \& incrémentation \texttt{nb\_rang\_x}};
+            \node (c5) [subprog, below=0.5cm of c4, text width=5.6cm] {5. SP Pilote : Retour gerbeur en position initiale ($X_0, Y_0$)};
+            \node (c_end) [startstop, below=0.5cm of c5] {FIN CHARGEMENT};
 
             \draw [arrow] (c_start) -- (c1);
             \draw [arrow] (c1) -- (c2);
@@ -274,12 +537,12 @@ Les cycles de chargement et de déchargement fonctionnent de manière symétriqu
             every node/.append style={inner sep=6pt, align=center}
         ]
             \node (d_start) [startstop] {CYCLE DÉCHARGEMENT};
-            \node (d1) [process, below=0.55cm of d_start, text width=5.6cm, fill=yellow!15] {1. \textbf{Verrouillage} couleur demandée \& identification case $(C_i, L_{\text{occ}})$};
-            \node (d2) [subprog, below=0.55cm of d1, text width=5.6cm] {2. SP Pilote : Déplacement chariot vers case occupée $(C_i, L_{\text{occ}})$};
-            \node (d3) [process, below=0.55cm of d2, text width=5.6cm] {3. Extraction produit du rayon et décrémentation stock};
-            \node (d4) [subprog, below=0.55cm of d3, text width=5.6cm] {4. SP Pilote : Retour chariot \& dépose en zone E/S};
-            \node (d5) [process, below=0.55cm of d4, text width=5.6cm, fill=red!10] {5. Attente évacuation produit (sécurité zone E/S)};
-            \node (d_end) [startstop, below=0.55cm of d5] {FIN DÉCHARGEMENT};
+            \node (d1) [process, below=0.5cm of d_start, text width=5.6cm, fill=yellow!15] {1. \textbf{Verrouillage} \texttt{choix\_color} \& choix case $(C_i, L_{\text{occ}})$};
+            \node (d2) [subprog, below=0.5cm of d1, text width=5.6cm] {2. SP Pilote : Déplacement vers case occupée $(X_i, L_{\text{occ}})$};
+            \node (d3) [process, below=0.5cm of d2, text width=5.6cm] {3. Extraction (\texttt{Q7}, \texttt{Q6}, \texttt{Q8}) \& décrémentation \texttt{nb\_rang\_x}};
+            \node (d4) [subprog, below=0.5cm of d3, text width=5.6cm] {4. SP Pilote : Retour ($X_0, Y_0$), dépose \& évacuation (\texttt{Q2})};
+            \node (d5) [process, below=0.5cm of d4, text width=5.6cm, fill=red!10] {5. Attente retrait produit sur \texttt{I2}/\texttt{I3} (sécurité zone E/S)};
+            \node (d_end) [startstop, below=0.5cm of d5] {FIN DÉCHARGEMENT};
 
             \draw [arrow] (d_start) -- (d1);
             \draw [arrow] (d1) -- (d2);
@@ -293,27 +556,335 @@ Les cycles de chargement et de déchargement fonctionnent de manière symétriqu
     \end{minipage}
 \end{figure}
 
-\pagebreak 
-
 \section{Sous-programme d'évaluation du stock (logique inversée)}
 
-Le sous-programme de choix de case repose sur une table de suivi d'occupation des 3 colonnes ($N_1, N_2, N_3 \in \{0, 1, 2, 3\}$) :
+Le sous-programme de choix de case repose sur trois compteurs entiers mémorisés dans le bloc de données \texttt{DB9} : \texttt{nb\_rang\_1} (Rouge), \texttt{nb\_rang\_2} (Bleu) et \texttt{nb\_rang\_3} (Blanc), tels que $N_i \in \{0, 1, 2, 3\}$ pour $i \in \{1, 2, 3\}$. L'indice $i$ est sélectionné à partir de la variable \texttt{choix\_color} :
 \begin{itemize}
-    \item \textbf{En mode Chargement :} pour la colonne $C_i$ associée à la couleur sélectionnée, le sous-programme vérifie la condition $N_i < 3$. Si elle est vraie, il retourne l'indice de la première ligne disponible ($L_{\text{libre}} = N_i + 1$). Sinon, le cycle est interdit afin d'éviter tout surstockage.
-    \item \textbf{En mode Déchargement (logique inversée) :} pour la colonne $C_i$ demandée, le sous-programme vérifie la condition $N_i > 0$. Si au moins un produit est présent, il sélectionne la dernière ligne occupée ($L_{\text{occ}} = N_i$) pour effectuer le prélèvement.
+    \item \textbf{En mode Chargement :} pour la rangée $C_i$ associée à \texttt{choix\_color}, le sous-programme vérifie la condition $N_i < 3$. Si elle est satisfaite, il sélectionne le premier niveau disponible par empilement du bas vers le haut ($L_{\text{libre}} = N_i + 1$, soit $1 \leftrightarrow Y_3$ inférieur, $2 \leftrightarrow Y_2$ moyen, $3 \leftrightarrow Y_1$ supérieur). Dans le cas contraire ($N_i = 3$), le cycle est inhibé afin d'éviter tout surstockage et collision.
+    \item \textbf{En mode Déchargement (logique inversée) :} pour la rangée $C_i$ demandée, le sous-programme vérifie la condition $N_i > 0$. Si au moins une pièce est présente, il sélectionne le dernier niveau occupé ($L_{\text{occ}} = N_i$) afin de prélever la pièce située au sommet de la pile (principe LIFO par colonne). Si $N_i = 0$, le départ de cycle est bloqué et signalé en rupture de stock.
+\end{itemize}
+
+\section{Sécurités matérielles et verrouillages logiciels}
+
+La sûreté de fonctionnement de la cellule repose sur la combinaison de sécurités matérielles liées aux capteurs de la maquette et de verrouillages logiciels programmés dans l'automate.
+
+\subsection{Sécurités matérielles, arrêt d'urgence et référencement}
+
+\begin{itemize}
+    \item \textbf{Arrêt d'urgence (ARU — état \texttt{D1}) :} l'activation de l'arrêt d'urgence coupe immédiatement l'alimentation des sorties moteurs (\texttt{Q1} à \texttt{Q8}) et suspend les séquences en cours. Après déverrouillage, le système bascule en préparation de remise en route (\textbf{A5}) puis exige une réinitialisation complète (\textbf{A6}) avant toute reprise en production.
+    \item \textbf{Prise d'origine et fins de course :} les capteurs \texttt{I1} (référence horizontale), \texttt{I4} (référence verticale) et \texttt{I5}/\texttt{I6} (butées avant/arrière du cantilever) garantissent le recalage mécanique exact du gerbeur à la mise sous tension ainsi qu'à chaque sortie du mode Manuel (\textbf{F4} $\rightarrow$ \textbf{A6}), éliminant toute dérive cumulée des codeurs.
+    \item \textbf{Protection du cantilever :} aucun déplacement horizontal (\texttt{M2}) ou vertical (\texttt{M3}) du gerbeur n'est autorisé tant que le capteur arrière \texttt{I6} n'atteste pas la rétraction complète du bras télescopique.
+\end{itemize}
+
+\subsection{Verrouillages logiciels}
+
+Quatre verrouillages critiques garantissent l'intégrité des données et la sécurité des mouvements :
+\begin{itemize}
+    \item \textbf{Mémorisation dynamique de la couleur :} tant que le gerbeur n'a pas levé la pièce dans la zone d'entrée, l'opérateur peut modifier librement la sélection \texttt{choix\_color}. Dès l'activation du levage (\texttt{Q6}), la couleur est verrouillée en mémoire jusqu'à la fin complète du cycle. En cas d'erreur de saisie après levage, la pièce doit achever son rangement puis être extraite par un cycle de déchargement.
+    \item \textbf{Contrôle d'encombrement de la zone d'entrée/sortie :} aucun nouveau cycle (chargement ou déchargement) ne peut démarrer tant qu'une pièce occulte les barrières lumineuses \texttt{I2} ou \texttt{I3} à l'issue d'un déchargement. Le cycle n'est acquitté qu'après le retrait physique du produit par l'opérateur.
+    \item \textbf{Protection anti-surstockage et anti-rupture :} l'évaluation préalable des compteurs \texttt{nb\_rang\_x} empêche physiquement le gerbeur de tenter une dépose dans une case déjà occupée ou une prise dans une case vide.
+    \item \textbf{Exclusion mutuelle des modes :} le basculement entre mode Manuel et mode Automatique n'est autorisé qu'à l'arrêt, avec réinitialisation systématique des positions avant tout redémarrage automatique.
+\end{itemize}
+
+\clearpage
+
+\part{Mise en œuvre technique, IHM et supervision}
+
+\section{Implémentation du programme automate sous TIA Portal}
+
+\subsection{Appel et interfaçage du cycle automatique (\texttt{\%FB2})}
+
+La Figure~\ref{fig:tia_fb_chargement} présente l'implémentation en langage CONT (Ladder) de l'appel au bloc fonctionnel \texttt{\%FB2} (\texttt{"G7\_Auto\_chargement"}, associé au bloc de données d'instance \texttt{\%DB5} \texttt{"G7\_Auto\_DB"}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181814.png}}
+    \caption{Réseau CONT d'autorisation et d'appel du bloc \texttt{"G7\_Auto\_chargement"} (\texttt{\%FB2}) sous TIA Portal}
+    \label{fig:tia_fb_chargement}
+\end{figure}
+
+\clearpage
+
+Ce réseau met en évidence les verrous logiciels et le raccordement matériel du cycle de chargement :
+\begin{itemize}
+    \item \textbf{Condition de départ (\texttt{Dcy}) :} le lancement exige que l'automate soit en attente (\texttt{"IHM\_\allowbreak ETAT\_\allowbreak ATT"} \texttt{\%MB1104} $= 1$), qu'aucune erreur de stock ne soit active (\texttt{"Compteur\_\allowbreak Choix\_\allowbreak DB".error} $= 0$), que l'état d'arrêt ne soit pas sollicité (\texttt{"IHM\_\allowbreak ETAT\_\allowbreak ARRET"} \texttt{\%MB1106} $\neq 1$), que le GEMMA soit en production normale (\texttt{"G7\_\allowbreak GEMMA\_\allowbreak DB".F1}) et que le sens Chargement soit sélectionné (\texttt{"charg/decharg"} \texttt{\%M930.2} $= 0$). En parallèle, la branche \texttt{"Mode\_continu"} (\texttt{\%M930.3}) permet d'enchaîner les cycles sans nouvelle validation manuelle.
+    \item \textbf{Gestion de l'arrêt en début de cycle :} si l'opérateur demande l'arrêt (\texttt{"IHM\_ETAT\_ARRET"} $= 1$) alors que le GRAFCET est encore dans ses premières étapes (\texttt{"G7\_Auto\_DB".Etape} $\le 4$), l'étape est remise à $0$ (\texttt{MOVE}), le bit \texttt{"G7\_GEMMA\_DB".A8} est activé et les états \texttt{A2} et \texttt{F1} sont réinitialisés.
+    \item \textbf{Entrées et sorties du bloc :} le bloc reçoit les compteurs codeurs rapides (\texttt{\%ID920} \texttt{"Compter\_vertical"} et \texttt{\%ID925} \texttt{"Compter\_horizon"}), les capteurs physiques mappés sur l'octet d'entrée 8 (\texttt{\%I8.0} \texttt{"I1"} à \texttt{\%I8.7} \texttt{"I6"}), les consignes issues de \texttt{"Compteur\_Choix\_DB"} (\texttt{rang\_out}, \texttt{niveau\_out}) et les conditions initiales \texttt{"CI"} (\texttt{\%M930.1}). Il pilote les mémentos internes \texttt{\%M1010.1} à \texttt{\%M1010.7} correspondant aux sorties \texttt{Q2} à \texttt{Q8}.
+\end{itemize}
+
+\subsection{Verrouillage mémoire de la couleur et passerelle Raspberry Pi}
+
+La Figure~\ref{fig:tia_verrouillage_color} illustre le mécanisme logiciel garantissant la mémorisation dynamique de la couleur (\texttt{"COLOR"} en \texttt{\%MW102}) ainsi que la réception des commandes provenant de la supervision Raspberry Pi.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181823.png}}
+    \caption{Verrouillage mémoire de la couleur (\texttt{\%MW102}) et transfert depuis les DB partagés avec le Raspberry Pi}
+    \label{fig:tia_verrouillage_color}
+\end{figure}
+
+La copie de la couleur sélectionnée (\texttt{"IHM\_CHOIX\_COLOR"}, \texttt{\%MW1102}) vers la variable de travail (\texttt{"COLOR"}, \texttt{\%MW102}) n'est autorisée que dans deux situations :
+\begin{itemize}
+    \item \textbf{Hors mode continu :} au moment du front de départ cycle \texttt{"DCY"} (\texttt{\%M1011.0}).
+    \item \textbf{En mode continu :} uniquement tant que le cycle de chargement n'a pas dépassé l'étape de levage (\texttt{"G7\_Auto\_DB".Etape} $\le 5$) ou que le cycle de déchargement n'est pas encore engagé (\texttt{"G7\_Auto\_dechargement\_DB".Etape} $\le 0$). Au-delà de ce seuil, l'instruction \texttt{MOVE} n'est plus exécutée et la couleur reste strictement verrouillée jusqu'à la fin du transfert.
+\end{itemize}
+Par ailleurs, le second réseau montre la passerelle de commande avec Node-RED : lorsque \texttt{"DB\_\allowbreak PARTAGER\_\allowbreak RASPBERRY".dcy} (\texttt{\%DB9.DBX6.2}) est activé, la valeur \texttt{"DB\_\allowbreak PARTAGE\_\allowbreak RASPBERRY\_\allowbreak SORTIE".\allowbreak choix\_color} (\texttt{\%DB14.DBW2}) est transférée vers \texttt{"IHM\_\allowbreak CHOIX\_\allowbreak COLOR"} (\texttt{\%MW1102}).
+
+\section{Adaptation du système de détection des couleurs}
+
+Faute de capteur de détection de couleur fonctionnel sur la maquette, l'identification de la rangée cible repose sur une saisie préalable de l'opérateur avant le lancement du cycle. Ce choix d'architecture implique les mécanismes suivants :
+\begin{itemize}
+    \item La couleur sélectionnée est mémorisée dans \texttt{IHM\_CHOIX\_COLOR} (\texttt{\%MW1102}) puis verrouillée dans \texttt{COLOR} (\texttt{\%MW102}), ainsi que partagée via les blocs \texttt{DB9} / \texttt{DB14} (\texttt{choix\_color}).
+    \item Cette variable détermine directement la rangée visée (Rouge $\rightarrow$ Rangée~1, Bleu $\rightarrow$ Rangée~2, Blanc $\rightarrow$ Rangée~3), donc la consigne horizontale $X_i$ à atteindre.
+    \item Elle est lue en continu par l'IHM locale et par la supervision Node-RED, qui affiche en temps réel le nom de la couleur choisie accompagné d'un indicateur visuel coloré.
+\end{itemize}
+
+La documentation constructeur mentionne une identification automatisée par codes-barres via les entrées du détecteur infrarouge (\texttt{A1}/\texttt{A2}), qui constitue une piste d'évolution directe pour supprimer le risque d'erreur humaine de saisie.
+
+\clearpage
+
+\section{Repérage et calibration des positions par codeurs}
+
+Les axes horizontal et vertical du gerbeur sont entraînés par des moteurs à courant continu équipés de codeurs incrémentaux à effet Hall. Chaque codeur délivre 3 impulsions par tour moteur ; avec un réducteur mécanique de rapport $25/1$, on obtient une résolution de \textbf{75 impulsions par tour de l'arbre de sortie}. Les deux voies déphasées en quadrature (\texttt{B1}/\texttt{B2} en horizontal, \texttt{B3}/\texttt{B4} en vertical) permettent à l'automate de compter et décompter les impulsions sur \texttt{\%ID925} et \texttt{\%ID920} selon le sens de rotation.
+
+Après une phase de calibration expérimentale sur la maquette (directement ajustable depuis l'écran \textit{Paramètrage} de l'IHM SIMATIC), les coordonnées des neuf alvéoles et de la station convoyeur ont été affinées et mémorisées à l'aide de huit variables de référence (Tableau~\ref{tab:positions_codeurs}). On constate notamment que les valeurs constructeur prédéfinies ont dû être adaptées pour tenir compte des jeux mécaniques et des tolérances propres à la maquette utilisée.
+
+\begin{table}[H]
+    \centering
+    \caption{Positions prédéfinies constructeur et valeurs calibrées sur la maquette}
+    \label{tab:positions_codeurs}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabularx}{\textwidth}{|X|c|c|c|}
+        \hline
+        \rowcolor{gray!25}
+        \textbf{Position} & \textbf{Variable} & \textbf{Valeur prédéfinie} & \textbf{Valeur adaptée} \\
+        \hline
+        Bande transporteuse (horizontal) & $X_0$ & 10 & 10 \\
+        \hline
+        Bande transporteuse (vertical) & $Y_0$ & 729 & 690 \\
+        \hline
+        Première rangée — Rouge & $X_1$ & 760 & 720 \\
+        \hline
+        Deuxième rangée — Bleu & $X_2$ & 1365 & 1300 \\
+        \hline
+        Troisième rangée — Blanc & $X_3$ & 1972 & 1890 \\
+        \hline
+        Niveau supérieur (Haut) & $Y_1$ & 85 & 100 \\
+        \hline
+        Niveau moyen (Milieu) & $Y_2$ & 460 & 430 \\
+        \hline
+        Niveau inférieur (Bas) & $Y_3$ & 850 & 860 \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\section{Conception de l'Interface Homme-Machine (SIMATIC HMI)}
+
+En complément du tableau de bord web, un pupitre opérateur complet a été développé sous TIA Portal pour l'afficheur \textbf{SIMATIC HMI}. L'interface s'articule autour d'une vue d'accueil et de plusieurs écrans spécialisés dédiés au paramétrage, à la commande manuelle et au pilotage automatique.
+
+\subsection{Vue racine et écran de paramétrage}
+
+La Figure~\ref{fig:hmi_racine_param} présente l'écran d'accueil (\textit{Vue racine}) et la vue de \textit{Paramètrage} :
+\begin{itemize}
+    \item \textbf{Vue racine :} affiche en arrière-plan la photo de la maquette et donne accès aux trois modes principaux (\textbf{Manu}, \textbf{Automatique}, \textbf{Paramètrage}) ainsi qu'à la barre de navigation inférieure (retour accueil, vue des alarmes, mise hors service).
+    \item \textbf{Vue Paramètrage :} permet de saisir directement les huit consignes codeurs (niveaux~1 à 3 et Chargement en~Y ; colonnes~1 à 3 et Chargement en~X), d'acquitter les défauts (\textbf{Acquite}) ou de réinitialiser les données (\textbf{Reset Data}).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181639.png}}
+        \par\smallskip{\small (a) Vue racine (sélection des modes)}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181649.png}}
+        \par\smallskip{\small (b) Vue Paramètrage des positions X/Y}
+    \end{minipage}
+    \caption{Écrans d'accueil et de paramétrage du pupitre SIMATIC HMI}
+    \label{fig:hmi_racine_param}
+\end{figure}
+
+\subsection{Vue Manuel et sélection des options du mode Automatique}
+
+La Figure~\ref{fig:hmi_manu_auto} regroupe l'écran de commande manuelle et la vue de configuration du mode automatique :
+\begin{itemize}
+    \item \textbf{Vue Manuel :} offre un pilotage direct des quatre moteurs (\textbf{monter} / \textbf{descendre}, \textbf{avant} / \textbf{arriere}, \textbf{Gauche Chariot} / \textbf{Droite chariot}, \textbf{Reculer Tapis} / \textbf{Avancer Tapis}), conditionné par le bouton d'\textbf{ACTIVATION}, avec affichage en temps réel des compteurs codeurs horizontal et vertical.
+    \item \textbf{Vue Automatique (Options) :} permet à l'opérateur de choisir la \textbf{Couleur entrante} via une liste déroulante, d'activer ou désactiver le \textbf{Mode Continu}, de basculer le sélecteur \textbf{Chargement/Dechargement} et d'engager le mode \textbf{Semi Auto} (pas à pas), tout en donnant accès aux sous-vues \textit{Pilotage} et \textit{Visuelle}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181704.png}}
+        \par\smallskip{\small (a) Vue Manuel (commande directe et codeurs)}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181712.png}}
+        \par\smallskip{\small (b) Vue Automatique (couleur, continu, sens, semi-auto)}
+    \end{minipage}
+    \caption{Vues Manuel et configuration du mode Automatique sur SIMATIC HMI}
+    \label{fig:hmi_manu_auto}
+\end{figure}
+
+\subsection{Sous-vues de conduite : Pilotage et Visuelle}
+
+Enfin, deux sous-vues dédiées assistent l'opérateur durant l'exploitation en mode automatique (Figure~\ref{fig:hmi_pilotage_visuelle}) :
+\begin{itemize}
+    \item \textbf{Sous-vue Pilotage :} regroupe les commandes de bras (\textbf{Etirer}/\textbf{Rétracter}) avec voyants associés, le suivi numérique du stock par couleur (\textbf{Blanc}, \textbf{Bleu}, \textbf{Rouge}) et un synoptique schématique des positions le long du \textbf{tapis} et des axes du gerbeur.
+    \item \textbf{Sous-vue Visuelle :} rassemble les boutons de conduite machine (\textbf{Init}, \textbf{DCY}, \textbf{Stop}), les voyants d'état (\textbf{Attente}, \textbf{Process}, \textbf{Arret}) ainsi qu'un bouton logiciel dédié à l'arrêt d'urgence (\textbf{ARU}).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181718.png}}
+        \par\smallskip{\small (a) Sous-vue Pilotage (synoptique et compteurs)}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{\detokenize{src/Capture d'écran 2026-12-08 181723.png}}
+        \par\smallskip{\small (b) Sous-vue Visuelle (Init, DCY, Stop, ARU)}
+    \end{minipage}
+    \caption{Sous-vues de suivi et de conduite automatique sur SIMATIC HMI}
+    \label{fig:hmi_pilotage_visuelle}
+\end{figure}
+
+\section{Supervision sous Node-RED (Raspberry Pi)}
+
+\subsection{Architecture d'échange de données S7 \texorpdfstring{$\leftrightarrow$}{<->} Node-RED}
+
+La supervision est hébergée sur un \textbf{Raspberry Pi} connecté en réseau à l'automate Siemens. Sous Node-RED, des nœuds de communication \textbf{S7} interrogent périodiquement les blocs de données partagés (\texttt{DB9} \texttt{"DB\_PARTAGER\_RASPBERRY"} et \texttt{DB14} \texttt{"DB\_PARTAGE\_RASPBERRY\_SORTIE"}) : mode de fonctionnement, sens chargement/déchargement, \texttt{choix\_color} et compteurs de stock \texttt{nb\_rang\_1..3}. Des nœuds \texttt{function} mettent ensuite en forme ces variables dans un objet structuré \texttt{msg.payload} transmis à un nœud \texttt{template} du Dashboard Node-RED (Figure~\ref{fig:programme_nodered}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{src/jdjdj.JPG}
+    \caption{Flux d'échange de données S7 et mise en forme dans Node-RED}
+    \label{fig:programme_nodered}
+\end{figure}
+
+\subsection{Interface de supervision réalisée}
+
+L'ensemble de l'interface graphique a été regroupé au sein d'un unique nœud \texttt{template} combinant HTML, CSS, SVG et AngularJS, afin de garantir une parfaite homogénéité visuelle et un point d'entrée unique pour les mises à jour temps réel. Comme l'illustre la Figure~\ref{fig:dashboard}, le Dashboard affiché en plein écran présente :
+\begin{itemize}
+    \item Un \textbf{synoptique SVG animé} du magasin 3$\times$3 (Rang~1 Rouge, Rang~2 Bleu, Rang~3 Blanc sur les trois niveaux Haut, Milieu, Bas), du gerbeur avec voyants d'état et de la station convoyeur.
+    \item Les \textbf{compteurs d'occupation} individuels par rangée (\texttt{0/3} à \texttt{3/3}) et le \textbf{stock total} (\texttt{0/9} à \texttt{9/9} pièces).
+    \item Les indicateurs d'état en temps réel : \textbf{Mode de fonctionnement} (\texttt{AUTO}, \texttt{SEMI-AUTO}, \texttt{MANU}), \textbf{Sens de fonctionnement} (\texttt{CHARGE}, \texttt{DÉCHARGE}) et \textbf{Couleur sélectionnée}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{src/sjsjj.JPG}
+    \caption{Interface de supervision temps réel sous Node-RED Dashboard}
+    \label{fig:dashboard}
+\end{figure}
+
+\clearpage
+
+\part{Gestion de projet, bilan et perspectives}
+
+\section{Organisation de l'équipe et planning}
+
+\subsection{Répartition des tâches}
+
+La première phase du projet — incluant l'analyse du cahier des charges, le repérage des entrées/sorties, la programmation du mode manuel, le calibrage des positions codeurs ainsi que le développement et la validation des cycles de chargement et de déchargement — a été menée intégralement \textbf{en binôme} jusqu'à la séance~8.
+
+À partir de la séance~9, les activités ont été parallélisées afin d'optimiser l'avancement :
+\begin{itemize}
+    \item \textbf{Romaric PRADEAU} a pris en charge la structuration modulaire avancée du programme automate sous TIA Portal, la gestion des modes de marche (Automatique, Semi-automatique, Continu, Manuel) et l'implémentation des sécurités (ARU, réarmement, verrouillages).
+    \item \textbf{Inès TRARI} a assuré le développement de l'interface Dashboard sous Node-RED (synoptique SVG, mise en forme des données \texttt{DB9}) et les tests d'intégration entre le Raspberry Pi et l'automate.
+    \item L'établissement de la communication S7 $\leftrightarrow$ Node-RED et la rédaction du présent rapport ont été réalisés conjointement.
+\end{itemize}
+
+\subsection{Diagramme de Gantt}
+
+Le Tableau~\ref{tab:gantt} détaille la planification et la répartition des tâches sur les 20 séances du projet (\texttt{S1} à \texttt{S20}), selon le code couleur suivant : \textcolor{bleuGantt}{\textbf{Bleu (Binôme)}}, \textcolor{orangeGantt}{\textbf{Orange (Romaric)}}, \textcolor{violetGantt}{\textbf{Violet (Inès)}}.
+
+\begin{table}[H]
+\centering
+\caption{Diagramme de Gantt présentant la planification et la répartition des tâches sur les 20 séances}
+\label{tab:gantt}
+\tiny
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.45}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|p{4.6cm}|c|*{20}{>{\centering\arraybackslash}p{0.46cm}|}}
+\hline
+\rowcolor{enteteGantt}
+\textcolor{white}{\textbf{Tâches}} &
+\textcolor{white}{\textbf{Resp.}} &
+\multicolumn{20}{c|}{\textcolor{white}{\textbf{Séances}}} \\
+\hline
+\rowcolor{enteteGantt}
+& &
+\textcolor{white}{S1} & \textcolor{white}{S2} & \textcolor{white}{S3} & \textcolor{white}{S4} & \textcolor{white}{S5} &
+\textcolor{white}{S6} & \textcolor{white}{S7} & \textcolor{white}{S8} & \textcolor{white}{S9} & \textcolor{white}{S10} &
+\textcolor{white}{S11} & \textcolor{white}{S12} & \textcolor{white}{S13} & \textcolor{white}{S14} & \textcolor{white}{S15} &
+\textcolor{white}{S16} & \textcolor{white}{S17} & \textcolor{white}{S18} & \textcolor{white}{S19} & \textcolor{white}{S20} \\
+\hline
+Étude du sujet et du cahier des charges & Binôme & \binome & & & & & & & & & & & & & & & & & & & \\ \hline
+Prise en main, câblage et tests des E/S & Binôme & \binome & \binome & & & & & & & & & & & & & & & & & & \\ \hline
+Établissement du GEMMA et des GRAFCET & Binôme & & \binome & \binome & & & & & & & & & & & & & & & & & \\ \hline
+Programmation du mode manuel & Binôme & & & & \binome & & & & & & & & & & & & & & & & \\ \hline
+Repérage des positions avec les codeurs & Binôme & & & & & \binome & \binome & & & & & & & & & & & & & & \\ \hline
+Cycle de chargement / déchargement & Binôme & & & & & \binome & \binome & \binome & & & & & & & & & & & & & \\ \hline
+Validation du cycle & Binôme & & & & & & & & \binome & & & & & & & & & & & & \\ \hline
+Modes automatique et manuel & Romaric & & & & & & & & & \romaric & & & & & & & & & & & \\ \hline
+Sécurité : ARU, arrêt et initialisation & Romaric & & & & & & & & & & \romaric & \romaric & & & & & & & & & \\ \hline
+Communication S7 $\leftrightarrow$ Node-RED & Binôme & & & & & & & & & & & & \binome & & & & & & & & \\ \hline
+Structuration et amélioration du programme & Romaric & & & & & & & & & & & & & \romaric & \romaric & \romaric & \romaric & \romaric & \romaric & \romaric & \romaric \\ \hline
+Dashboard Node-RED et tests d'intégration & Inès & & & & & & & & & & & & & \ines & \ines & \ines & \ines & & & & \\ \hline
+Rédaction du rapport & Binôme & & & & & & & & & & & & & & & & & \binome & \binome & \binome & \binome \\ \hline
+\end{tabular}%
+}
+\end{table}
+
+\section{Difficultés rencontrées et perspectives d'évolution}
+
+\subsection{Difficultés rencontrées}
+
+Plusieurs difficultés techniques ont dû être résolues au cours du projet :
+\begin{itemize}
+    \item \textbf{Calibration des positions codeurs :} les valeurs théoriques issues de la documentation constructeur présentaient des écarts significatifs avec la géométrie réelle de la maquette (par exemple un passage de $1972$ à $1890$ impulsions pour $X_3$, ou de $729$ à $690$ pour $Y_0$). Des essais itératifs ont été nécessaires pour garantir l'alignement du cantilever face à chaque alvéole sans frottement ni collision.
+    \item \textbf{Absence de capteur de couleur :} l'impossibilité d'identifier automatiquement la pièce entrante a imposé l'ajout d'une sélection manuelle via \texttt{choix\_color} et la mise en place d'un verrouillage strict dès le levage, afin d'éviter qu'un changement de sélection en cours de mouvement ne corrompe l'état du stock en \texttt{DB9}.
+    \item \textbf{Gestion des transitions de modes et de l'ARU :} l'intégration propre des modes Automatique, Semi-automatique, Continu et Manuel avec l'arrêt d'urgence a exigé une structuration rigoureuse autour du GEMMA, notamment pour imposer une réinitialisation des axes (\textbf{A6}) après tout passage en mode Manuel ou coupure d'urgence.
+    \item \textbf{Communication S7 et intégration Dashboard :} le paramétrage réseau entre le Raspberry Pi et l'automate Siemens ainsi que la consolidation de tous les flux de la \texttt{DB9} dans un nœud \texttt{template} unique ont demandé une phase de mise au point spécifique pour assurer un rafraîchissement fluide et sans décalage de l'IHM.
+\end{itemize}
+
+\subsection{Perspectives d'amélioration}
+
+Plusieurs évolutions pourraient être envisagées afin de compléter et d'enrichir le fonctionnement du système :
+\begin{itemize}
+    \item \textbf{Automatisation de la détection des couleurs :} intégrer un capteur optique de couleur sur le poste d'entrée ou exploiter la lecture de codes-barres via le détecteur infrarouge (\texttt{A1}/\texttt{A2}), supprimant ainsi les risques d'erreur de saisie opérateur.
+    \item \textbf{Gestion de file d'attente FIFO par colonne :} faire évoluer l'algorithme de déstockage (actuellement de type LIFO par niveau supérieur occupé) vers une gestion \textit{First-In, First-Out} lorsqu'une réorganisation des pièces est souhaitée.
+    \item \textbf{Enrichissement de la supervision Node-RED :} ajouter un journal d'historique des mouvements et des défauts, ainsi que des boutons de commande sécurisés directement accessibles depuis le Dashboard pour un pilotage complet à distance.
+\end{itemize}
+
+\section{Utilisation de l'intelligence artificielle}
+
+L'intelligence artificielle a été utilisée comme outil d'assistance méthodologique et technique au cours du projet, principalement dans les domaines suivants :
+\begin{itemize}
+    \item \textbf{Supervision Node-RED :} aide à la conception du nœud \texttt{template} du Dashboard, notamment pour la modélisation SVG de la maquette, l'intégration HTML/CSS/AngularJS et l'harmonisation graphique des panneaux d'état.
+    \item \textbf{Configuration réseau :} assistance lors du paramétrage du Raspberry Pi en ligne de commande pour l'hébergement de Node-RED et la connexion au réseau de l'automate.
+    \item \textbf{Rédaction et mise en page :} aide à la structuration du compte rendu ainsi qu'à la génération et l'adaptation du code \LaTeX{} (schémas TikZ du GEMMA et des logigrammes, tableaux).
 \end{itemize}
 
 \clearpage
 
 % ==============================================================================
-% CONCLUSION & ANNEXES
+% CONCLUSION & TABLES
 % ==============================================================================
 \section*{Conclusion}
 \addcontentsline{toc}{section}{Conclusion}
 
-La structuration modulaire adoptée permet de dissocier clairement la logique décisionnelle (gestion des stocks et autorisations), la logique séquentielle (cycles de chargement et déchargement) et la commande opérative des axes du chariot. L'intégration des sécurités logicielles — verrouillage de la couleur dès la prise produit et contrôle d'occupation de la zone d'entrée/sortie — garantit un fonctionnement fiable aussi bien en exploitation continue qu'en phase de mise au point pas à pas.
+Ce projet a permis de concevoir, programmer et superviser une cellule complète de stockage et déstockage automatisé 3$\times$3 sur maquette Fischertechnik. La structuration modulaire sous TIA Portal — associant un programme principal de gestion des modes, un sous-programme d'évaluation du stock en \texttt{DB9} et un sous-programme de pilotage des axes — offre un fonctionnement fiable, maintenable et conforme au GEMMA défini.
 
-En perspective d'évolution, le système pourrait être enrichi par l'ajout d'un capteur de reconnaissance optique automatique de couleur directement sur le poste d'entrée, réduisant ainsi les risques d'erreur de saisie opérateur sur l'IHM, ainsi que par une gestion de file d'attente FIFO (First-In, First-Out) par colonne.
+L'intégration des sécurités matérielles (prise d'origine sur \texttt{I1}, \texttt{I4}, \texttt{I6}, arrêt d'urgence \texttt{D1}) et des verrouillages logiciels (verrouillage de la couleur au levage, contrôle d'encombrement de la zone d'entrée/sortie via \texttt{I2}/\texttt{I3}, protection anti-surstockage et anti-rupture) garantit la sûreté de l'installation aussi bien en exploitation continue qu'en mise au point pas à pas. Enfin, le tableau de bord développé sous Node-RED sur Raspberry Pi fournit à l'opérateur une supervision claire et en temps réel de l'état du magasin et des cycles en cours.
 
 \clearpage
 

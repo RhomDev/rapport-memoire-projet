@@ -1,0 +1,569 @@
+
+\documentclass[12pt,a4paper]{article}
+
+% ------------------------------------------------
+% PACKAGES
+% ------------------------------------------------
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{pgfgantt}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{geometry}
+% ------------------------------------------------
+% MISE EN PAGE
+% ------------------------------------------------
+
+\geometry{
+    a4paper,
+    left=2cm,
+    right=2cm,
+    top=2cm,
+    bottom=2cm
+}
+
+\definecolor{ucaBlue}{RGB}{45,115,140}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+
+% LOGO UCA
+
+\vspace*{1.5cm}
+
+\includegraphics[width=0.72\textwidth]{udd.png}
+
+% TITRE DE LA FORMATION
+\vspace{1.7cm}
+
+{\Large\bfseries Master Mécatronique\par}
+
+% TITRE DU RAPPORT
+\vspace{1.1cm}
+
+{\large\bfseries RAPPORT DU TP AUTOMATISME\par}
+
+
+% SUJET DU TP
+\vspace{1.1cm}
+
+{\Large\bfseries\color{ucaBlue}
+Commande et supervision d'un rayonnage haut automatisé
+\par}
+
+\vspace{0.8cm}
+
+\includegraphics[width=0.65\textwidth,height=6cm,keepaspectratio]{ddd.JPG}
+
+% AUTEURS
+\vfill
+
+\begin{flushleft}
+    \hspace{1cm}\textbf{Réalisé par :}\\[0.2cm]
+    \hspace{1cm}PRADEAU	Romaric\\
+    \hspace{1cm}Ines Trari\\
+\end{flushleft}
+
+% ANNEE UNIVERSITAIRE
+\vfill
+
+{\small\bfseries Année universitaire : 2026/2027\par}
+
+\vspace{1cm}
+
+\end{titlepage}
+
+
+% ------------------------------------------------
+% DEBUT DU DOCUMENT
+% ------------------------------------------------
+
+\begin{document}
+
+% ------------------------------------------------
+% TABLE DES MATIERES
+% ------------------------------------------------
+
+\tableofcontents
+\newpage
+
+% ------------------------------------------------
+% 1. INTRODUCTION
+% ------------------------------------------------
+
+\section{Introduction}
+
+Dans le cadre de ce travail pratique, nous avons étudié la commande et la supervision d'un rayonnage haut automatisé. Le système utilisé est une maquette Fischertechnik fonctionnant sous une alimentation de 24 V, référence 536631.
+
+Cette maquette représente un système automatisé de stockage permettant de déplacer des pièces entre une zone d'entrée et de sortie et un rayonnage composé de neuf emplacements de stockage. Le déplacement des pièces est assuré par un système de transfert automatisé appelé gerbeur.
+
+L'objectif de ce travail pratique est de programmer le fonctionnement du système, de gérer les différents déplacements et de mettre en place une interface de supervision permettant à un opérateur de suivre et de commander l'installation.
+
+Le travail a été réalisé en deux grandes étapes. Dans un premier temps, nous avons programmé l'automate à l'aide du logiciel TIA Portal afin de réaliser les différentes fonctions de commande du système. Cette étape comprend notamment la gestion des déplacements, le référencement des axes et le fonctionnement en mode manuel.
+
+Dans un second temps, nous avons développé une interface de supervision avec Node-RED, installée sur un Raspberry Pi. Cette interface permet à l'opérateur de visualiser l'état du système et d'interagir avec celui-ci.
+
+% ------------------------------------------------
+% 2. PRESENTATION DE LA MAQUETTE
+% ------------------------------------------------
+\newpage
+\section{Présentation de la maquette}
+
+La maquette Fischertechnik est composée de trois parties principales : le rayonnage de stockage, le convoyeur d'entrée et de sortie ainsi que le gerbeur permettant le déplacement des pièces.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{maque.JPG}
+    \caption{Vue générale de la maquette Fischertechnik}
+    \label{fig:maquette}
+\end{figure}
+
+\subsection{Le rayonnage de stockage}
+
+Le rayonnage est constitué de neuf emplacements de stockage répartis sur trois rangées et trois colonnes. Chaque emplacement permet de recevoir une pièceet et chaque colonne est associée à une couleur :
+\begin{itemize}
+    \item La rangée de droite est destinée aux pièces rouges.
+    \item La rangée du milieu est destinée aux pièces bleues.
+    \item La rangée de gauche est destinée aux pièces blanches.
+\end{itemize}
+
+\subsection{Le convoyeur d'entrée et de sortie}
+
+Le convoyeur permet d'acheminer les pièces vers le gerbeur et de les évacuer lors de leur récupération.
+
+Son fonctionnement est assuré par le moteur M1, commandé par les sorties Q1 et Q2 de l'automate. Deux barrières lumineuses permettent de détecter la présence des pièces et suivre le déplacement des pièces sur le convoyeur. :
+\begin{itemize}
+    \item I2 : barrière lumineuse intérieure.
+    \item I3 : barrière lumineuse extérieure.
+\end{itemize}
+
+\subsection{Le gerbeur}
+
+Le gerbeur est l'élément chargé de transférer les pièces entre le convoyeur et les différents emplacements du rayonnage. Il possède trois axes de déplacement :
+
+\begin{itemize}
+    \item \textbf{Axe horizontal :} il permet de déplacer le gerbeur entre le convoyeur et les différentes colonnes du rayonnage. Il est entraîné par le moteur M2, commandé par les sorties Q3 et Q4. Sa position est suivie à l'aide des codeurs B1 et B2, et son référencement est réalisé grâce au capteur I1.
+
+    \item \textbf{Axe vertical :} il permet de positionner le gerbeur à la hauteur des différentes rangées de stockage. Il est entraîné par le moteur M3, commandé par les sorties Q5 et Q6. Les codeurs B3 et B4 permettent de suivre son déplacement, tandis que le capteur I4 sert au référencement de cet axe.
+
+    \item \textbf{Axe du cantilever:} il permet d'avancer ou de reculer le support afin de déposer ou de récupérer une pièce. Il est entraîné par le moteur M4, commandé par les sorties Q7 et Q8. Deux capteurs, I5 et I6, permettent de détecter ses positions de référence.
+\end{itemize}
+
+\subsection{Récapitulatif des entrées et sorties}
+
+Le tableau et la figure suivants présente les principales entrées et sorties utilisées pour commander et contrôler la maquette.
+
+\begin{table}[H]
+    \centering
+    \caption{Récapitulatif des entrées et sorties de l'automate}
+    \label{tab:entrees_sorties}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+
+    \begin{tabularx}{\textwidth}{|c|c|X|}
+        \hline
+        \rowcolor{gray!25}
+        \textbf{Adresse} & \textbf{Type} & \textbf{Fonction} \\
+        \hline
+
+        I1 & Entrée & Capteur de référence de l'axe horizontal \\
+        \hline
+        I2 & Entrée & Barrière lumineuse intérieure du convoyeur \\
+        \hline
+        I3 & Entrée & Barrière lumineuse extérieure du convoyeur \\
+        \hline
+        I4 & Entrée & Capteur de référence de l'axe vertical \\
+        \hline
+        I5 & Entrée & Capteur de référence avant du cantilever \\
+        \hline
+        I6 & Entrée & Capteur de référence arrière du cantilever \\
+        \hline
+        B1 / B2 & Entrées & Codeur de l'axe horizontal \\
+        \hline
+        B3 / B4 & Entrées & Codeur de l'axe vertical \\
+        \hline
+        Q1 / Q2 & Sorties & Commande du moteur M1 : convoyeur \\
+        \hline
+        Q3 / Q4 & Sorties & Commande du moteur M2 : axe horizontal \\
+        \hline
+        Q5 / Q6 & Sorties & Commande du moteur M3 : axe vertical \\
+        \hline
+        Q7 / Q8 & Sorties & Commande du moteur M4 : bras télescopique \\
+        \hline
+
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{jdh.JPG}
+    \caption{Reperage des entrées et sorties sur la maquette}
+    \label{fig:maquette}
+\end{figure}
+
+
+
+
+% ------------------------------------------------
+% 3. PRESENTATION DU CAHIER DES CHARGES
+% ------------------------------------------------
+
+\section{Présentation du cahier des charges}
+
+\subsection{Besoin fonctionnel}
+La commande du rayonnage automatisé doit permettre de réaliser les fonctions suivantes :
+
+\begin{itemize}
+
+    \item \textbf{Chargement :} récupérer une pièce déposée sur la bande transporteuse et la transférer vers un emplacement disponible dans la colonne qui correspond a sa couleur.
+
+    \item \textbf{Déchargement :} prélever une pièce dans le rayonnage et la déposer sur la bande transporteuse afin de l'évacuer.
+
+    \item \textbf{Gestion des modes de fonctionnement :} permettre à l'opérateur de choisir entre le mode automatique et manuel.
+
+    \item \textbf{Sécurité de l'installation :} assurer la gestion des fonctions de sécurité, notamment l'arrêt d'urgence, l'arrêt du système et son initialisation.
+
+    \item \textbf{Supervision :} permettre de visualiser en temps réel les principales informations du système, notamment l'état du stock, le mode de fonctionnement, le sens de fonctionnement et la couleur sélectionnée.
+
+\end{itemize}
+
+\subsection{Contraintes techniques}
+
+\begin{itemize}
+    \item Respecter le câblage de la maquette ainsi que l'affectation des différentes entrées et sorties de l'automate.
+
+    \item Intégrer les informations provenant des capteurs de référence, des barrières lumineuses et des codeurs incrémentaux afin de contrôler les déplacements du système.
+
+    \item Définir les différentes positions de stockage dans le rayonnage ainsi que la position de référence correspondant à la bande transporteuse.
+
+    \item Concevoir une interface de supervision claire et compréhensible, dont les informations affichées doivent être cohérentes avec les états et les commandes du programme automate.
+\end{itemize}
+\subsection{Contrainte particulière}
+
+La maquette utilisée ne comportait pas de capteur de détection de couleur. 
+
+
+% ------------------------------------------------
+% 4. PRESENTATION DU SYSTEME ET DU CYCLE DE FONCTIONNEMENT
+% ------------------------------------------------
+\section{Présentation des cycle de fonctionnement}
+\subsection{Cycle de chargement}
+
+Le cycle de chargement correspond au transfert d’une pièce depuis la bande transporteuse vers un emplacement de stockage. La séquence fonctionnelle retenue est décrite ci-dessous:
+
+\begin{itemize}
+    \item L'utilisateur dépose une pièce sur la bande transporteuse, sélectionne sa couleur, puis lance le cycle en mode « chargement » à l'aide de la commande DCY.
+
+    \item La rangée de destination est déterminée en fonction de la couleur sélectionnée, tandis que le niveau de stockage est défini à partir du compteur \texttt{nb\_rang\_x}. Si ce compteur atteint la valeur 3, la rangée est considérée comme pleine : le cycle est refusé et une erreur est signalée.
+
+    \item La bande transporteuse avance grâce à la sortie Q1 jusqu'à ce que la pièce soit détectée par la barrière lumineuse I2, puis elle s'arrête.
+
+    \item Le gerbeur se positionne devant la bande transporteuse.
+
+    \item Le cantilever avance grâce à la sortie Q7, puis le gerbeur se soulève à l'aide de la sortie Q6 afin de récupérer la pièce. Le cantilever recule ensuite grâce à la sortie Q8.
+
+    \item Le gerbeur se déplace horizontalement jusqu'à la rangée sélectionnée et verticalement jusqu'au niveau de stockage disponible. Ces déplacements sont contrôlés par le comptage des impulsions des codeurs incrémentaux.
+
+    \item Le cantilever avance pour déposer la pièce dans l'emplacement prévu. Le gerbeur s'abaisse grâce à la sortie Q5, puis le cantilever recule.
+
+    \item Le compteur \texttt{nb\_rang\_x} correspondant à la rangée utilisée est incrémenté. Le gerbeur retourne à sa position d'attente et le cycle se termine.
+\end{itemize}
+\vspace{10}
+
+\subsection{Cycle de déchargement}
+
+Le déchargement est le cycle inverse :
+
+\begin{itemize}
+    \item L'utilisateur sélectionne la couleur de la pièce à sortir, puis lance le cycle en sens « déchargement ».
+
+    \item Si le compteur de la rangée correspondante vaut 0, la rangée est vide et une erreur est signalée.
+
+    \item Le gerbeur se positionne devant la pièce située au dernier niveau occupé, la prélève (cantilever avant, levée, cantilever arrière).
+
+    \item Il la transporte jusqu'à la bande,afin d'etre evacuee.
+
+    \item Le compteur \texttt{nb\_rang\_x} est décrémenté.
+\end{itemize}
+
+
+
+\section{Mise en place et choix techniques}
+\subsection{Adaptation du système de détection des couleurs}
+
+Faute de capteur de couleur, le choix de la rangée repose sur une saisie de l'utilisateur avant le lancement du cycle. Ce choix a les conséquences suivantes :
+
+\begin{itemize}
+    \item La couleur sélectionnée est stockée dans \texttt{choix\_color} (WORD8 de la DB9).
+    \item Elle détermine la rangée visée, donc la position horizontale à atteindre.
+    \item Elle est reprise par la supervision, qui affiche le nom et un rectangle de la couleur choisie.
+\end{itemize}
+
+La documentation décrit une identification par code-barres avec le dépisteur infrarouge (A1/A2). Elle constitue une évolution possible pour automatiser la détection et supprimer le risque d'erreur de saisie.
+
+
+
+\subsection{Repérage des positions avec les codeurs}
+
+Les axes horizontal et vertical sont entraînés par des moteurs équipés de codeurs à effet Hall. Chaque codeur délivre 3 impulsions par tour de moteur. Avec un réducteur de rapport 25/1, cela correspond à \textbf{75 impulsions par tour de l'arbre de sortie}. Les deux signaux déphasés permettent de déterminer le sens de rotation.
+
+Le comptage des impulsions est réalisé par l'automate. Après un calibrage, les positions des neuf alvéoles et de la bande transporteuse sont mémorisées à l'aide de huit variables.
+
+\begin{table}[H]
+    \centering
+    \caption{Positions prédéfinies et valeurs adaptées}
+    \label{tab:positions_codeurs}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+
+    \begin{tabularx}{\textwidth}{|X|c|c|c|}
+        \hline
+        \rowcolor{gray!25}
+        \textbf{Position} & \textbf{Variable} & \textbf{Valeur prédéfinie} & \textbf{Valeur adaptée} \\
+        \hline
+        Bande (horizontal) & $X_0$ & 10 & 10 \\
+        \hline
+        Bande (vertical) & $Y_0$ & 729 & 690 \\
+        \hline
+        Première rangée & $X_1$ & 760 & 720 \\
+        \hline
+        Deuxième rangée & $X_2$ & 1365 & 1300 \\
+        \hline
+        Troisième rangée & $X_3$ & 1972 & 1890 \\
+        \hline
+        Niveau supérieur & $Y_1$ & 85 & 100 \\
+        \hline
+        Niveau moyen & $Y_2$ & 460 & 430 \\
+        \hline
+        Niveau inférieur & $Y_3$ & 850 & 860 \\
+        \hline
+    \end{tabularx}
+\end{table}
+Les valeurs prédéfinies proviennent de la documentation constructeur et ont dû être adaptées à notre maquette.
+
+\subsection{Structure du programme}
+
+% Insérer ici le GEMMA
+\subsection{Sécurité}
+
+
+\subsection{Supervision Node-RED}
+
+\textbf{Échange de données}
+
+Le nœud S7 lit les données de la DB9 de l'automate. Un nœud \texttt{function} met ensuite en forme les valeurs dans un objet \texttt{msg.payload}, qui est transmis à un nœud \texttt{template} du Dashboard Node-RED.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{jdjdj.JPG}
+    \caption{Échange de données dans Node-RED}
+    \label{fig:programme_nodered}
+\end{figure}
+\newpage
+\textbf{Interface réalisée}
+
+Le Dashboard est entièrement contenu dans un unique nœud pour assurer la cohérence de style et un seul point de connexion. \texttt{template}, utilisant HTML, CSS, SVG et AngularJS. Il est affiché en plein écran, comme le montre la figure ci-dessous.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{sjsjj.JPG}
+    \caption{Interface de supervision Node-RED}
+    \label{fig:dashboard}
+\end{figure}
+
+\section{Organisation de l'équipe et planning}
+\subsection{Répartition des tâches}
+
+La première partie du projet, qui comprend la programmation du cycle 
+de chargement et de déchargement, la mise en place du mode manuel 
+ainsi que le repérage des positions à l'aide des codeurs, a été 
+réalisée en binôme jusqu'à la validation du cycle.
+
+Par la suite, les tâches ont été réparties afin de permettre 
+l'avancement simultané des différentes parties du projet. 
+La supervision sous Node-RED et la création du Dashboard ont ainsi été prises en charge en parallèle de la 
+structuration du programme, de l'intégration des différents modes 
+de fonctionnement et de la mise en place des aspects liés à la sécurité.
+
+
+\subsection{Diagramme de Gantt}
+
+Le diagramme de Gantt ci-dessous présente la répartition des différentes tâches réalisées au cours des 20 séances du projet.
+
+
+\geometry{a4paper, margin=1.2cm}
+
+% Définition des couleurs
+\definecolor{bleu}{RGB}{31,78,121}
+\definecolor{violet}{RGB}{112,80,150}
+\definecolor{orange}{RGB}{220,140,55}
+\definecolor{entete}{RGB}{25,55,90}
+
+% Cases colorées
+\newcommand{\binome}{\cellcolor{bleu}\textcolor{white}{\small$\blacksquare$}}
+\newcommand{\ines}{\cellcolor{violet}\textcolor{white}{\small$\blacksquare$}}
+\newcommand{\romaric}{\cellcolor{orange}\textcolor{white}{\small$\blacksquare$}}
+
+% Début du tableau
+\begin{table}[htbp]
+\centering
+\tiny
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.5}
+
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|p{4.5cm}|c|*{20}{>{\centering\arraybackslash}p{0.48cm}|}}
+\hline
+
+\rowcolor{entete}
+\textcolor{white}{\textbf{Tâches}} &
+\textcolor{white}{\textbf{Responsable}} &
+\multicolumn{20}{c|}{\textcolor{white}{\textbf{Séances}}} \\
+\hline
+
+\rowcolor{entete}
+& &
+\multicolumn{1}{c|}{\textcolor{white}{S1}} &
+\multicolumn{1}{c|}{\textcolor{white}{S2}} &
+\multicolumn{1}{c|}{\textcolor{white}{S3}} &
+\multicolumn{1}{c|}{\textcolor{white}{S4}} &
+\multicolumn{1}{c|}{\textcolor{white}{S5}} &
+\multicolumn{1}{c|}{\textcolor{white}{S6}} &
+\multicolumn{1}{c|}{\textcolor{white}{S7}} &
+\multicolumn{1}{c|}{\textcolor{white}{S8}} &
+\multicolumn{1}{c|}{\textcolor{white}{S9}} &
+\multicolumn{1}{c|}{\textcolor{white}{S10}} &
+\multicolumn{1}{c|}{\textcolor{white}{S11}} &
+\multicolumn{1}{c|}{\textcolor{white}{S12}} &
+\multicolumn{1}{c|}{\textcolor{white}{S13}} &
+\multicolumn{1}{c|}{\textcolor{white}{S14}} &
+\multicolumn{1}{c|}{\textcolor{white}{S15}} &
+\multicolumn{1}{c|}{\textcolor{white}{S16}} &
+\multicolumn{1}{c|}{\textcolor{white}{S17}} &
+\multicolumn{1}{c|}{\textcolor{white}{S18}} &
+\multicolumn{1}{c|}{\textcolor{white}{S19}} &
+\multicolumn{1}{c|}{\textcolor{white}{S20}} \\
+\hline
+
+Étude du sujet et du cahier des charges
+& Binôme
+& \binome & & & & & & & & & & & & & & & & & & \\ \hline
+
+Prise en main, câblage et tests des E/S
+& Binôme
+& \binome & \binome & & & & & & & & & & & & & & & & & \\ \hline
+
+Établissement du GEMMA et des différents GRAFCET
+& Binôme
+& & \binome & \binome & & & & & & & & & & & & & & & & \\ \hline
+
+Programmation du mode manuel
+& Binôme
+& & & & \binome & & & & & & & & & & & & & & & \\ \hline
+
+Repérage des positions avec les codeurs
+& Binôme
+& & & & & \binome & \binome & & & & & & & & & & & & & \\ \hline
+
+Cycle de chargement / déchargement
+& Binôme
+& & & & & \binome & \binome & \binome & & & & & & & & & & & & \\ \hline
+
+Validation du cycle
+& Binôme
+& & & & & & & & \binome & & & & & & & & & & & \\ \hline
+
+Modes automatique et manuel
+& Romaric
+& & & & & & & & & \romaric & & & & & & & & & & \\ \hline
+
+Sécurité : ARU, arrêt et initialisation
+& Romaric
+& & & & & & & & & & \romaric & \romaric & & & & & & & & \\ \hline
+
+Communication S7 $\leftrightarrow$ Node-RED
+& Binôme
+& & & & & & & & & & & & \binome & & & & & & & \\ \hline
+
+Structuration et amélioration du programme
+& Romaric
+& & & & & & & & & & & & & \romaric & \romaric & \romaric & \romaric & \romaric & \romaric & \romaric & \romaric \\ \hline
+
+Dashboard Node-RED et tests d'intégration
+& Inès
+& & & & & & & & & & & & & \ines & \ines & \ines & \ines & & & & \\ \hline
+
+Rédaction du rapport
+& Binôme
+& & & & & & & & & & & & & & & & & \binome & \binome & \binome & \binome \\ \hline
+
+\end{tabular}%
+}
+
+\vspace{0.3cm}
+
+
+\caption{Diagramme de Gantt présentant la planification et la répartition des tâches sur les 20 séances.}
+\label{tab:gantt}
+
+\end{table}
+\newpage
+\section{Difficultés rencontrées et perspectives}
+\subsection{Difficultés }
+\subsection{perspectives}
+Plusieurs améliorations pourraient être envisagées afin de compléter 
+et d'améliorer le fonctionnement du système :
+
+\begin{itemize}
+    \item \textbf{Automatisation de la détection des couleurs :}
+    intégrer un système permettant d'identifier automatiquement 
+    la couleur des pièces, à l'aide de détecteurs infrarouges A1/A2 
+    associés à des codes-barres, ou d'un capteur de couleur dédié. 
+    Cette amélioration permettrait de faciliter le tri des pièces 
+    et de limiter les interventions manuelles.
+
+    \item \textbf{Amélioration de la supervision :}
+    enrichir l'interface Node-RED par l'ajout d'un historique des 
+    opérations et de commandes accessibles directement depuis le 
+    Dashboard en etablissant une securite . Cela permettrait de piloter 
+    plus facilement le système.
+\end{itemize}
+\newpage
+\section{Utilisation de l’intelligence artificielle}
+
+L'intelligence artificielle a été utilisée comme outil d'assistance 
+au cours du projet, principalement dans les etapes suivants :
+
+\begin{itemize}
+
+    \item \textbf{Supervision Node-RED :}
+    aide à la conception du template du Dashboard, notamment pour 
+    la représentation de la maquette en SVG, l'intégration des 
+    panneaux de sélection du mode de fonctionnement, du sens et 
+    de la couleur dans un style graphique homogène.
+
+    \item \textbf{Réseau :}
+    assistance lors de la configuration du Raspberry Pi (lignes de commandes)
+
+    \item \textbf{Rédaction :}
+    aide à la mise en page et à la structuration du compte rendu, 
+    notamment par la génération et l'adaptation de codes LaTeX .
+
+\end{itemize}
+
+\end{document}
